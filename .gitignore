@@ -8,3 +8,4 @@ fp-info-cache
 __pycache__/
 ~*
 _autosave-*
+_fitcheck.*
