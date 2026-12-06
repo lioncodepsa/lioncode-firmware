@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo_readme.png" alt="LionCode" width="360"></p>
+
 # LionCode — Standalone WebServer (53 ECUs)
 
 Firmware autónomo en **ESP-IDF v5.3.x** para **ESP32-C3-WROOM-02** + transceptor CAN **SN65HVD230** que permite diagnosticar y telecodificar vehículos **PSA / Stellantis** directamente desde el navegador del móvil/PC, sin necesidad de ejecutar PyPSADiag en un ordenador.
