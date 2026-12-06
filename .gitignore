@@ -1,0 +1,10 @@
+build/
+sdkconfig
+sdkconfig.old
+*-backups/
+*.kicad_prl
+fp-info-cache
+*.bak
+__pycache__/
+~*
+_autosave-*

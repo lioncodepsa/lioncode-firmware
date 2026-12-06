@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAAYFBMVEXs9/y20eWg0/2DvfNpnNFff6BAhNk1bro5ZqA5VXsiXLAeTpQnPl4YPngYMFUTJ0gRHjYPGzEQGjEPGjEPGjAPGi8MHj8OGjEOGjAOGi8JGjkOGC8MFSgJFS4IECQEChwDH0ezAAAE9klEQVR42kWWiXqsIAxGnQFUtgAVd4T3f8v7R21v+nVEzYGsYLdB8jbnnPK2pZRLSWmacp7nfV9TOWNMGbLhya3Zbdu+3RDrn2X1VIGkaZ7Xs9awtFbTjeSZ52WAcf6bUl3M4I3xa93TutdKxkSlXD0T3vP0+wvca6ZS/eD9EIDY5TwLo0fSWspY0/nqAcjP6GyLMUsDdLRgB1oGQ6WeWCFoEPnE7Ft+VoA107TY3ixLWBsNoVUaBt/iqMNFTjotXz9uH86dzWcDrIEEED40Y2bttFZNqShpjKVMeXpMgkw5EmH6EBYalmYHc1qvldaaTlJjCG0hH2dEe7vDuqdC/TD0vQne07AiOJe1px7pWJxsV/MGb6kg1jsD85w4PtYfQblA8JpCs7ZeC9Ypp1O04OVga3qjtJ9btcZTUF8p9FH8sJYCIOGn1FHIr4oEF0tkm26TzmKsJ/11zQlVG3JRrW3R+taUoEpfTd4OMT8+7PteAhJsnbhiDe4ciQgmtUBOrRRqrFLbwQ9U8nyySZldGAbS4rziVeX3K3UMIWoeXWdMVWgEpffI935nOhXTGx8qzDkv+RVfiFL8K77yTFWJa/FQgdeJgZSiRwCJgq5VPfq/AqJWTeSWK/iIKgYwAQhaSdkfrP/tuu5X/R7Kq9ZeSqXDC2SkTYi+7z2ZopVS+tN9WB2X+/ZCPvFaCFcS+7DGqnHf26Unrv42kLzX6OQyNIdaQrlY1tAtzZyHVEfWPxAGwrTaLu4B3GI1RtR8vxioqJYmzkOuuDHX4GsMgg350GOS+3ygLwKHnQl5TgxsJcreHIMvdAV5a9J9kQ8nw0kol8v0GLHTqZLE/LaMowqSg6rdEyStObASBT5WJthrBpruq7GVRq0uCUK5NxXCjV8hxKHcSNUOF3sNILbeLaaOTlO4RiFU/J+HoIQYrxhGp+IQXM9AqlqOZIPUmptAivDpJLyF77L7BCE3bxq2Dmdo7HVNHQdVkamBYGcsY++6ztXoNNKD0TDW1dhCVAGoEcC2RR3IXCfaAH4sDpN36oIoDD4UYb/x7QIQdeIGera4FZGDd/JaUQ5QXBNA7ALTJdEVBq1qfK37b3nDJN8f6C55xNuBTt3zfz7hkCQkstqQqKcftn0FEPoFLe1kRNPre/KOa0+vUbr+q46eLNX0bMa8wjBAXwBYr8gRctfJznzCtQIQH3WgJfkguFt0q5hff28gEErWRY34o0lioICHSCSv8QfMZXn0e6dGZUJk+yEyHgb1AoCJZSnzvN0AmpRb7SsYGM3hulfQOwz0XCqyzOkXQOdFJhjQo1mq4jh1H1WWP0DV5+y6W/Qnoa8bjHqAaJesPh/1c9gXYP3n5Mu/JuWbQCXzCoOrmK8idg8gv7rNc/49gdItGVWrxe3DYk0o3pdg3hUENzMT82sS6+d9Ts3BJERpxfEDGYb1AVxL+3zLvbfm9B6rSGCU2EZNs9ibPXbbZqyWKmJ3yS9wrzAxwP9TPINQOK2Kr95WX8COImJ3za9BfyYx9PMzpYuU1CAa7958dVK6csdzzuk/8ByQfDQGKNQKTQDGoO6lQkX8PO/Zor+D/WfOeAwiVHA40r01dZ5qCOXnjSjikv9/Ccy/fqPowWFrtGXO54R76LHmDuJdIeU/mVPiD5v7eLtNTT8z68+sjSXe4vsv++sNZp5+nimeAKW8P19A/wABx4fjNVW64wAAAABJRU5ErkJggg==">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LionCode — ESP32</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1><img class="logo" alt="LionCode" src="data:image/png;base64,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"></h1>
+      <small data-i18n="subtitle">ESP32-C3 Standalone · UDS / KWP_HAB / KWP_IS (53 ECUs)</small>
+    </div>
+    <div class="topbar-right">
+      <div class="lang-switch" id="langSwitch">
+        <button class="lang-btn active" data-lang="es">ES</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fr">FR</button>
+        <button class="lang-btn" data-lang="de">DE</button>
+      </div>
+      <div id="statusBadge" class="badge off" data-i18n="disconnected">Desconectado</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Panel de selección de ECU -->
+    <section class="card">
+      <div class="row wrap">
+        <div class="field grow">
+          <label for="ecuSearch" data-i18n="searchEcu">Buscar ECU / Familia</label>
+          <input id="ecuSearch" type="text" data-i18n-ph="searchEcuPh" placeholder="Ej. BSI2010, DAE, NAC, IVI, CIROCCO, INJ..." />
+        </div>
+        <div class="field grow">
+          <label for="ecuSelect" data-i18n="ecuLabel">Centralita (ECU)</label>
+          <select id="ecuSelect"></select>
+        </div>
+        <div class="field" id="keyWrap" style="display:none;">
+          <label for="keySelect" data-i18n="seedKey">Clave Seed-Key</label>
+          <select id="keySelect"></select>
+        </div>
+      </div>
+
+      <div class="ecu-meta" id="ecuMeta"></div>
+
+      <div class="row wrap actions">
+        <button id="btnConnect" class="btn primary" data-i18n="connect">Conectar ECU</button>
+        <button id="btnDisconnect" class="btn" disabled data-i18n="disconnect">Desconectar</button>
+        <button id="btnReadAll" class="btn accent" disabled data-i18n="readZones">Leer Zonas</button>
+        <button id="btnBackup" class="btn" disabled data-i18n="downloadBackup">Descargar Backup</button>
+        <button id="btnWriteChanged" class="btn danger" disabled><span data-i18n="writeChanges">Escribir Cambios</span> (<span id="changedCount">0</span>)</button>
+      </div>
+      <div id="msgBox" class="msg"></div>
+    </section>
+
+    <!-- Pestañas -->
+    <nav class="tabs">
+      <button class="tab active" data-tab="zones" data-i18n="tabZones">Zonas / Telecodificación</button>
+      <button class="tab" data-tab="dtcs" data-i18n="tabDtcs">Fallos (DTC)</button>
+      <button class="tab" data-tab="raw" data-i18n="tabRaw">Consola Raw ISO-TP</button>
+    </nav>
+
+    <!-- Tab Zonas -->
+    <section id="tab-zones" class="tab-panel active card">
+      <div class="row wrap" style="margin-bottom:10px;">
+        <div class="field grow">
+          <input id="zoneFilter" type="text" data-i18n-ph="zoneFilterPh" placeholder="Filtrar zona por nombre o código (ej. F190, 2101, VIN)..." />
+        </div>
+        <div id="subTabs" class="subtabs"></div>
+      </div>
+      <div id="zonesList" class="zones-list">
+        <p class="muted" data-i18n="zonesHint">Selecciona una ECU y pulsa Conectar ECU → Leer Zonas.</p>
+      </div>
+    </section>
+
+    <!-- Tab DTC -->
+    <section id="tab-dtcs" class="tab-panel card">
+      <div class="row wrap actions" style="margin-bottom:12px;">
+        <button id="btnReadDtc" class="btn primary" disabled data-i18n="readDtcs">Leer DTCs</button>
+        <button id="btnClearDtc" class="btn danger" disabled data-i18n="clearDtcs">Borrar DTCs</button>
+      </div>
+      <div id="dtcOutput" class="dtc-list">
+        <p class="muted" data-i18n="dtcHint">Conecta una ECU para leer o borrar códigos de fallo.</p>
+      </div>
+    </section>
+
+    <!-- Tab Raw -->
+    <section id="tab-raw" class="tab-panel card">
+      <div class="row wrap">
+        <div class="field">
+          <label for="rawTx" data-i18n="rawTx">TX ID (hex)</label>
+          <input id="rawTx" type="text" placeholder="752" />
+        </div>
+        <div class="field">
+          <label for="rawRx" data-i18n="rawRx">RX ID (hex)</label>
+          <input id="rawRx" type="text" placeholder="652" />
+        </div>
+        <div class="field grow">
+          <label for="rawHex" data-i18n="rawHex">Trama ISO-TP (hex)</label>
+          <input id="rawHex" type="text" data-i18n-ph="rawHexPh" placeholder="Ej. 22 F1 90" />
+        </div>
+        <div class="field" style="align-self:flex-end;">
+          <button id="btnRawSend" class="btn primary" data-i18n="send">Enviar</button>
+        </div>
+      </div>
+      <pre id="rawLog" class="console"></pre>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

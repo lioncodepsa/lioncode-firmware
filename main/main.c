@@ -1,0 +1,502 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+
+#include "cJSON.h"
+#include "driver/gpio.h"
+#include "esp_event.h"
+#include "esp_http_server.h"
+#include "esp_log.h"
+#include "esp_netif.h"
+#include "esp_spiffs.h"
+#include "esp_wifi.h"
+#include "nvs_flash.h"
+
+#include "psa_diag.h"
+#include "psa_isotp.h"
+
+static const char *TAG = "PSA_WEB";
+
+/* Selección de revisión de hardware:
+ *   0 = Placa actual v2 (CH340 + CAN en GPIO18/19 + conmutador manual DPDT)
+ *   1 = Placa nueva  v3 (USB-C nativo en GPIO18/19 + TJA1051T/3 en GPIO4/5 + relé OBD en GPIO6) */
+#define HW_REV_V3 0
+
+#if HW_REV_V3
+#define CAN_TX_GPIO    4
+#define CAN_RX_GPIO    5
+#define OBD_RELAY_GPIO 6  /* 0 = pines 6/14 (NEA2020), 1 = pines 3/8 (AEE2004/AEE2010) */
+#else
+#define CAN_TX_GPIO    18
+#define CAN_RX_GPIO    19
+#define OBD_RELAY_GPIO -1
+#endif
+
+/* Wi-Fi AP */
+#define WIFI_AP_SSID "LionCode"
+#define WIFI_AP_PASS ""
+#define WIFI_AP_CHANNEL 6
+#define WIFI_AP_MAX_CONN 4
+
+/* Archivos web embebidos */
+extern const uint8_t index_html_start[] asm("_binary_index_html_start");
+extern const uint8_t index_html_end[]   asm("_binary_index_html_end");
+extern const uint8_t style_css_start[]  asm("_binary_style_css_start");
+extern const uint8_t style_css_end[]    asm("_binary_style_css_end");
+extern const uint8_t app_js_start[]     asm("_binary_app_js_start");
+extern const uint8_t app_js_end[]       asm("_binary_app_js_end");
+
+/* ---------- Helpers HTTP ---------- */
+
+static esp_err_t send_json_resp(httpd_req_t *req, int status_code, cJSON *obj) {
+    char *str = cJSON_PrintUnformatted(obj);
+    cJSON_Delete(obj);
+    if (!str) {
+        httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "OOM");
+        return ESP_FAIL;
+    }
+    if (status_code == 400) httpd_resp_set_status(req, "400 Bad Request");
+    else if (status_code == 500) httpd_resp_set_status(req, "500 Internal Server Error");
+    else httpd_resp_set_status(req, "200 OK");
+
+    httpd_resp_set_type(req, "application/json");
+    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    esp_err_t err = httpd_resp_send(req, str, HTTPD_RESP_USE_STRLEN);
+    free(str);
+    return err;
+}
+
+static cJSON *read_json_body(httpd_req_t *req) {
+    size_t len = req->content_len;
+    if (len == 0 || len > 8192) return NULL;
+
+    char *buf = malloc(len + 1);
+    if (!buf) return NULL;
+
+    size_t received = 0;
+    while (received < len) {
+        int r = httpd_req_recv(req, buf + received, len - received);
+        if (r <= 0) {
+            if (r == HTTPD_SOCK_ERR_TIMEOUT) continue;
+            free(buf);
+            return NULL;
+        }
+        received += (size_t)r;
+    }
+    buf[len] = '\0';
+
+    cJSON *root = cJSON_Parse(buf);
+    free(buf);
+    return root;
+}
+
+static esp_err_t send_spiffs_gz(httpd_req_t *req, const char *spiffs_path) {
+    FILE *f = fopen(spiffs_path, "rb");
+    if (!f) {
+        httpd_resp_send_err(req, HTTPD_404_NOT_FOUND, "Archivo no encontrado en SPIFFS");
+        return ESP_FAIL;
+    }
+
+    httpd_resp_set_type(req, "application/json");
+    httpd_resp_set_hdr(req, "Content-Encoding", "gzip");
+    httpd_resp_set_hdr(req, "Cache-Control", "max-age=3600");
+
+    char chunk[1024];
+    size_t n;
+    while ((n = fread(chunk, 1, sizeof(chunk), f)) > 0) {
+        if (httpd_resp_send_chunk(req, chunk, (ssize_t)n) != ESP_OK) {
+            fclose(f);
+            httpd_resp_sendstr_chunk(req, NULL);
+            return ESP_FAIL;
+        }
+    }
+    fclose(f);
+    return httpd_resp_send_chunk(req, NULL, 0);
+}
+
+/* ---------- Rutas estáticas ---------- */
+
+static esp_err_t h_index(httpd_req_t *req) {
+    httpd_resp_set_type(req, "text/html; charset=utf-8");
+    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    return httpd_resp_send(req, (const char *)index_html_start, index_html_end - index_html_start);
+}
+
+static esp_err_t h_style(httpd_req_t *req) {
+    httpd_resp_set_type(req, "text/css; charset=utf-8");
+    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    return httpd_resp_send(req, (const char *)style_css_start, style_css_end - style_css_start);
+}
+
+static esp_err_t h_appjs(httpd_req_t *req) {
+    httpd_resp_set_type(req, "application/javascript; charset=utf-8");
+    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    return httpd_resp_send(req, (const char *)app_js_start, app_js_end - app_js_start);
+}
+
+static esp_err_t h_catalog(httpd_req_t *req) {
+    return send_spiffs_gz(req, "/spiffs/catalog.gz");
+}
+
+static esp_err_t h_spiffs_file(httpd_req_t *req) {
+    /* Sirve /e/... y /d/... directamente desde /spiffs/e/... y /spiffs/d/... */
+    if (strstr(req->uri, "..") != NULL) {
+        httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Ruta inválida");
+        return ESP_FAIL;
+    }
+    char path[96];
+    snprintf(path, sizeof(path), "/spiffs%s", req->uri);
+    char *q = strchr(path, '?');
+    if (q) *q = '\0';
+    return send_spiffs_gz(req, path);
+}
+
+/* ---------- Rutas API Diagnóstico ---------- */
+
+static esp_err_t h_api_status(httpd_req_t *req) {
+    psa_session_status_t st = psa_diag_get_status();
+    cJSON *res = cJSON_CreateObject();
+    cJSON_AddBoolToObject(res, "connected", st.connected);
+    cJSON_AddBoolToObject(res, "unlocked", st.unlocked);
+    char hex_id[8];
+    snprintf(hex_id, sizeof(hex_id), "%03lX", (unsigned long)st.tx_id);
+    cJSON_AddStringToObject(res, "tx_id", st.connected ? hex_id : "");
+    snprintf(hex_id, sizeof(hex_id), "%03lX", (unsigned long)st.rx_id);
+    cJSON_AddStringToObject(res, "rx_id", st.connected ? hex_id : "");
+    cJSON_AddStringToObject(res, "protocol", psa_proto_to_str(st.protocol));
+    return send_json_resp(req, 200, res);
+}
+
+static esp_err_t h_api_connect(httpd_req_t *req) {
+    cJSON *body = read_json_body(req);
+    if (!body) {
+        cJSON *err = cJSON_CreateObject();
+        cJSON_AddBoolToObject(err, "ok", false);
+        cJSON_AddStringToObject(err, "error", "JSON inválido");
+        return send_json_resp(req, 400, err);
+    }
+
+    const cJSON *j_tx = cJSON_GetObjectItem(body, "tx_id");
+    const cJSON *j_rx = cJSON_GetObjectItem(body, "rx_id");
+    const cJSON *j_proto = cJSON_GetObjectItem(body, "protocol");
+    const cJSON *j_pins = cJSON_GetObjectItem(body, "obd_pins");
+
+    uint32_t tx_id = (j_tx && cJSON_IsString(j_tx)) ? (uint32_t)strtoul(j_tx->valuestring, NULL, 16) : 0;
+    uint32_t rx_id = (j_rx && cJSON_IsString(j_rx)) ? (uint32_t)strtoul(j_rx->valuestring, NULL, 16) : 0;
+    psa_protocol_t proto = PSA_PROTO_UDS;
+    if (j_proto && cJSON_IsString(j_proto)) {
+        psa_proto_from_str(j_proto->valuestring, &proto);
+    }
+
+#if OBD_RELAY_GPIO >= 0
+    /* Si la web indica "6_14" (NEA2020) -> relé OFF (0); por defecto "3_8" -> relé ON (1) */
+    int relay_level = (j_pins && cJSON_IsString(j_pins) && strcmp(j_pins->valuestring, "6_14") == 0) ? 0 : 1;
+    gpio_set_level((gpio_num_t)OBD_RELAY_GPIO, relay_level);
+    vTaskDelay(pdMS_TO_TICKS(30));
+#else
+    (void)j_pins;
+#endif
+    cJSON_Delete(body);
+
+    char emsg[128] = {0};
+    esp_err_t err = psa_diag_connect(tx_id, rx_id, proto, emsg, sizeof(emsg));
+
+    cJSON *res = cJSON_CreateObject();
+    cJSON_AddBoolToObject(res, "ok", err == ESP_OK);
+    if (err != ESP_OK) cJSON_AddStringToObject(res, "error", emsg);
+    return send_json_resp(req, 200, res);
+}
+
+static esp_err_t h_api_disconnect(httpd_req_t *req) {
+    psa_diag_disconnect();
+    cJSON *res = cJSON_CreateObject();
+    cJSON_AddBoolToObject(res, "ok", true);
+    return send_json_resp(req, 200, res);
+}
+
+static esp_err_t h_api_read_zone(httpd_req_t *req) {
+    cJSON *body = read_json_body(req);
+    if (!body) {
+        cJSON *err = cJSON_CreateObject();
+        cJSON_AddBoolToObject(err, "ok", false);
+        cJSON_AddStringToObject(err, "error", "JSON inválido");
+        return send_json_resp(req, 400, err);
+    }
+    const cJSON *j_zone = cJSON_GetObjectItem(body, "zone");
+    if (!j_zone || !cJSON_IsString(j_zone)) {
+        cJSON_Delete(body);
+        cJSON *err = cJSON_CreateObject();
+        cJSON_AddBoolToObject(err, "ok", false);
+        cJSON_AddStringToObject(err, "error", "Falta campo 'zone'");
+        return send_json_resp(req, 400, err);
+    }
+
+    char zone[16];
+    snprintf(zone, sizeof(zone), "%s", j_zone->valuestring);
+    cJSON_Delete(body);
+
+    uint8_t *buf = malloc(1024);
+    if (!buf) {
+        cJSON *err = cJSON_CreateObject();
+        cJSON_AddBoolToObject(err, "ok", false);
+        cJSON_AddStringToObject(err, "error", "Sin memoria");
+        return send_json_resp(req, 500, err);
+    }
+
+    size_t out_len = 0;
+    char emsg[128] = {0};
+    esp_err_t err = psa_diag_read_zone(zone, buf, 1024, &out_len, emsg, sizeof(emsg));
+
+    cJSON *res = cJSON_CreateObject();
+    cJSON_AddBoolToObject(res, "ok", err == ESP_OK);
+    cJSON_AddStringToObject(res, "zone", zone);
+    if (err == ESP_OK) {
+        char *hex = malloc(out_len * 2 + 1);
+        if (hex) {
+            psa_bytes_to_hex(buf, out_len, hex, out_len * 2 + 1);
+            cJSON_AddStringToObject(res, "data", hex);
+            free(hex);
+        }
+    } else {
+        cJSON_AddStringToObject(res, "error", emsg);
+    }
+    free(buf);
+    return send_json_resp(req, 200, res);
+}
+
+static esp_err_t h_api_write_zone(httpd_req_t *req) {
+    cJSON *body = read_json_body(req);
+    if (!body) {
+        cJSON *err = cJSON_CreateObject();
+        cJSON_AddBoolToObject(err, "ok", false);
+        cJSON_AddStringToObject(err, "error", "JSON inválido");
+        return send_json_resp(req, 400, err);
+    }
+
+    const cJSON *j_zone = cJSON_GetObjectItem(body, "zone");
+    const cJSON *j_data = cJSON_GetObjectItem(body, "data");
+    const cJSON *j_key  = cJSON_GetObjectItem(body, "key");
+    const cJSON *j_trc  = cJSON_GetObjectItem(body, "traceability");
+
+    if (!j_zone || !cJSON_IsString(j_zone) || !j_data || !cJSON_IsString(j_data)) {
+        cJSON_Delete(body);
+        cJSON *err = cJSON_CreateObject();
+        cJSON_AddBoolToObject(err, "ok", false);
+        cJSON_AddStringToObject(err, "error", "Faltan 'zone' o 'data'");
+        return send_json_resp(req, 400, err);
+    }
+
+    uint8_t *raw = malloc(1024);
+    if (!raw) {
+        cJSON_Delete(body);
+        cJSON *err = cJSON_CreateObject();
+        cJSON_AddBoolToObject(err, "ok", false);
+        cJSON_AddStringToObject(err, "error", "Sin memoria");
+        return send_json_resp(req, 500, err);
+    }
+
+    int dlen = psa_hex_to_bytes(j_data->valuestring, raw, 1024);
+    const char *key_hex = (j_key && cJSON_IsString(j_key)) ? j_key->valuestring : "";
+    bool trace = (j_trc && cJSON_IsBool(j_trc)) ? cJSON_IsTrue(j_trc) : true;
+
+    char emsg[128] = {0};
+    esp_err_t err = ESP_ERR_INVALID_ARG;
+    if (dlen > 0) {
+        err = psa_diag_write_zone(j_zone->valuestring, raw, (size_t)dlen, key_hex, trace, emsg, sizeof(emsg));
+    } else {
+        snprintf(emsg, sizeof(emsg), "Datos hex inválidos");
+    }
+
+    free(raw);
+    cJSON_Delete(body);
+
+    cJSON *res = cJSON_CreateObject();
+    cJSON_AddBoolToObject(res, "ok", err == ESP_OK);
+    if (err != ESP_OK) cJSON_AddStringToObject(res, "error", emsg);
+    return send_json_resp(req, 200, res);
+}
+
+static esp_err_t h_api_read_dtc(httpd_req_t *req) {
+    uint8_t *buf = malloc(1024);
+    if (!buf) {
+        cJSON *err = cJSON_CreateObject();
+        cJSON_AddBoolToObject(err, "ok", false);
+        cJSON_AddStringToObject(err, "error", "Sin memoria");
+        return send_json_resp(req, 500, err);
+    }
+
+    size_t out_len = 0;
+    char emsg[128] = {0};
+    esp_err_t err = psa_diag_read_dtc(buf, 1024, &out_len, emsg, sizeof(emsg));
+
+    cJSON *res = cJSON_CreateObject();
+    cJSON_AddBoolToObject(res, "ok", err == ESP_OK);
+    if (err == ESP_OK) {
+        char *hex = malloc(out_len * 2 + 1);
+        if (hex) {
+            psa_bytes_to_hex(buf, out_len, hex, out_len * 2 + 1);
+            cJSON_AddStringToObject(res, "raw", hex);
+            free(hex);
+        }
+    } else {
+        cJSON_AddStringToObject(res, "error", emsg);
+    }
+    free(buf);
+    return send_json_resp(req, 200, res);
+}
+
+static esp_err_t h_api_clear_dtc(httpd_req_t *req) {
+    char emsg[128] = {0};
+    esp_err_t err = psa_diag_clear_dtc(emsg, sizeof(emsg));
+    cJSON *res = cJSON_CreateObject();
+    cJSON_AddBoolToObject(res, "ok", err == ESP_OK);
+    if (err != ESP_OK) cJSON_AddStringToObject(res, "error", emsg);
+    return send_json_resp(req, 200, res);
+}
+
+static esp_err_t h_api_raw(httpd_req_t *req) {
+    cJSON *body = read_json_body(req);
+    if (!body) {
+        cJSON *err = cJSON_CreateObject();
+        cJSON_AddBoolToObject(err, "ok", false);
+        cJSON_AddStringToObject(err, "error", "JSON inválido");
+        return send_json_resp(req, 400, err);
+    }
+
+    psa_session_status_t st = psa_diag_get_status();
+    const cJSON *j_tx  = cJSON_GetObjectItem(body, "tx_id");
+    const cJSON *j_rx  = cJSON_GetObjectItem(body, "rx_id");
+    const cJSON *j_hex = cJSON_GetObjectItem(body, "hex");
+
+    uint32_t tx_id = (j_tx && cJSON_IsString(j_tx) && j_tx->valuestring[0]) ? (uint32_t)strtoul(j_tx->valuestring, NULL, 16) : st.tx_id;
+    uint32_t rx_id = (j_rx && cJSON_IsString(j_rx) && j_rx->valuestring[0]) ? (uint32_t)strtoul(j_rx->valuestring, NULL, 16) : st.rx_id;
+
+    uint8_t req_buf[256];
+    int rlen = (j_hex && cJSON_IsString(j_hex)) ? psa_hex_to_bytes(j_hex->valuestring, req_buf, sizeof(req_buf)) : -1;
+    cJSON_Delete(body);
+
+    if (rlen <= 0 || tx_id == 0 || rx_id == 0) {
+        cJSON *err = cJSON_CreateObject();
+        cJSON_AddBoolToObject(err, "ok", false);
+        cJSON_AddStringToObject(err, "error", "Revisa tx_id, rx_id y trama hex");
+        return send_json_resp(req, 400, err);
+    }
+
+    uint8_t *resp = malloc(1024);
+    size_t resp_len = 0;
+    char emsg[128] = {0};
+    esp_err_t err = psa_diag_raw_request(tx_id, rx_id, req_buf, (size_t)rlen, resp, 1024, &resp_len, emsg, sizeof(emsg));
+
+    cJSON *res = cJSON_CreateObject();
+    cJSON_AddBoolToObject(res, "ok", err == ESP_OK);
+    if (err == ESP_OK) {
+        char *hex = malloc(resp_len * 2 + 1);
+        if (hex) {
+            psa_bytes_to_hex(resp, resp_len, hex, resp_len * 2 + 1);
+            cJSON_AddStringToObject(res, "raw", hex);
+            free(hex);
+        }
+    } else {
+        cJSON_AddStringToObject(res, "error", emsg);
+    }
+    free(resp);
+    return send_json_resp(req, 200, res);
+}
+
+/* ---------- Inicialización Wi-Fi, SPIFFS y HTTP ---------- */
+
+static void init_spiffs(void) {
+    esp_vfs_spiffs_conf_t conf = {
+        .base_path = "/spiffs",
+        .partition_label = "storage",
+        .max_files = 8,
+        .format_if_mount_failed = false,
+    };
+    esp_err_t ret = esp_vfs_spiffs_register(&conf);
+    if (ret != ESP_OK) {
+        ESP_LOGE(TAG, "Error montando SPIFFS (%s)", esp_err_to_name(ret));
+        return;
+    }
+    size_t total = 0, used = 0;
+    esp_spiffs_info("storage", &total, &used);
+    ESP_LOGI(TAG, "SPIFFS montado: %u / %u bytes usados", (unsigned)used, (unsigned)total);
+}
+
+static void init_wifi_ap(void) {
+    ESP_ERROR_CHECK(esp_netif_init());
+    ESP_ERROR_CHECK(esp_event_loop_create_default());
+    esp_netif_create_default_wifi_ap();
+
+    wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
+    ESP_ERROR_CHECK(esp_wifi_init(&cfg));
+
+    wifi_config_t wifi_cfg = {0};
+    snprintf((char *)wifi_cfg.ap.ssid, sizeof(wifi_cfg.ap.ssid), "%s", WIFI_AP_SSID);
+    wifi_cfg.ap.ssid_len = strlen(WIFI_AP_SSID);
+    wifi_cfg.ap.channel = WIFI_AP_CHANNEL;
+    wifi_cfg.ap.max_connection = WIFI_AP_MAX_CONN;
+    wifi_cfg.ap.authmode = strlen(WIFI_AP_PASS) ? WIFI_AUTH_WPA2_PSK : WIFI_AUTH_OPEN;
+    if (strlen(WIFI_AP_PASS)) {
+        snprintf((char *)wifi_cfg.ap.password, sizeof(wifi_cfg.ap.password), "%s", WIFI_AP_PASS);
+    }
+
+    ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_AP));
+    ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_AP, &wifi_cfg));
+    ESP_ERROR_CHECK(esp_wifi_start());
+    ESP_LOGI(TAG, "Wi-Fi AP iniciado: SSID='%s' IP=192.168.4.1", WIFI_AP_SSID);
+}
+
+static void start_webserver(void) {
+    httpd_config_t config = HTTPD_DEFAULT_CONFIG();
+    config.max_uri_handlers = 20;
+    config.uri_match_fn = httpd_uri_match_wildcard;
+    config.stack_size = 8192;
+
+    httpd_handle_t server = NULL;
+    if (httpd_start(&server, &config) != ESP_OK) {
+        ESP_LOGE(TAG, "Error iniciando servidor HTTP");
+        return;
+    }
+
+    const httpd_uri_t uris[] = {
+        { .uri = "/",               .method = HTTP_GET,  .handler = h_index },
+        { .uri = "/style.css",      .method = HTTP_GET,  .handler = h_style },
+        { .uri = "/app.js",         .method = HTTP_GET,  .handler = h_appjs },
+        { .uri = "/api/catalog",    .method = HTTP_GET,  .handler = h_catalog },
+        { .uri = "/api/status",     .method = HTTP_GET,  .handler = h_api_status },
+        { .uri = "/api/connect",    .method = HTTP_POST, .handler = h_api_connect },
+        { .uri = "/api/disconnect", .method = HTTP_POST, .handler = h_api_disconnect },
+        { .uri = "/api/read_zone",  .method = HTTP_POST, .handler = h_api_read_zone },
+        { .uri = "/api/write_zone", .method = HTTP_POST, .handler = h_api_write_zone },
+        { .uri = "/api/read_dtc",   .method = HTTP_POST, .handler = h_api_read_dtc },
+        { .uri = "/api/clear_dtc",  .method = HTTP_POST, .handler = h_api_clear_dtc },
+        { .uri = "/api/raw",        .method = HTTP_POST, .handler = h_api_raw },
+        { .uri = "/e/*",            .method = HTTP_GET,  .handler = h_spiffs_file },
+        { .uri = "/d/*",            .method = HTTP_GET,  .handler = h_spiffs_file },
+    };
+
+    for (size_t i = 0; i < sizeof(uris) / sizeof(uris[0]); ++i) {
+        httpd_register_uri_handler(server, &uris[i]);
+    }
+    ESP_LOGI(TAG, "Servidor HTTP listo en http://192.168.4.1");
+}
+
+void app_main(void) {
+    esp_err_t ret = nvs_flash_init();
+    if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        ESP_ERROR_CHECK(nvs_flash_erase());
+        ESP_ERROR_CHECK(nvs_flash_init());
+    }
+
+    init_spiffs();
+#if OBD_RELAY_GPIO >= 0
+    gpio_reset_pin((gpio_num_t)OBD_RELAY_GPIO);
+    gpio_set_direction((gpio_num_t)OBD_RELAY_GPIO, GPIO_MODE_OUTPUT);
+    gpio_set_level((gpio_num_t)OBD_RELAY_GPIO, 0); /* Reposo: pines 6/14 */
+#endif
+    ESP_ERROR_CHECK(psa_can_init(CAN_TX_GPIO, CAN_RX_GPIO));
+    ESP_ERROR_CHECK(psa_diag_init());
+    init_wifi_ap();
+    start_webserver();
+}

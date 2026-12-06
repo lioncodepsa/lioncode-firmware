@@ -1,0 +1,267 @@
+#include "psa_isotp.h"
+
+#include <string.h>
+#include "driver/twai.h"
+#include "esp_log.h"
+#include "esp_timer.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+
+static const char *TAG = "PSA_ISOTP";
+static bool s_can_initialized = false;
+
+static int64_t now_ms(void) {
+    return esp_timer_get_time() / 1000;
+}
+
+esp_err_t psa_can_init(int tx_gpio, int rx_gpio) {
+    if (s_can_initialized) {
+        return ESP_OK;
+    }
+
+    twai_general_config_t g_config = TWAI_GENERAL_CONFIG_DEFAULT((gpio_num_t)tx_gpio, (gpio_num_t)rx_gpio, TWAI_MODE_NORMAL);
+    g_config.rx_queue_len = 32;
+    g_config.tx_queue_len = 16;
+
+    twai_timing_config_t t_config = TWAI_TIMING_CONFIG_500KBITS();
+    twai_filter_config_t f_config = TWAI_FILTER_CONFIG_ACCEPT_ALL();
+
+    esp_err_t err = twai_driver_install(&g_config, &t_config, &f_config);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "twai_driver_install failed: %s", esp_err_to_name(err));
+        return err;
+    }
+
+    err = twai_start();
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "twai_start failed: %s", esp_err_to_name(err));
+        return err;
+    }
+
+    s_can_initialized = true;
+    ESP_LOGI(TAG, "TWAI iniciado a 500 kbps (TX=%d, RX=%d)", tx_gpio, rx_gpio);
+    return ESP_OK;
+}
+
+void psa_can_check_recover(void) {
+    if (!s_can_initialized) return;
+    twai_status_info_t st;
+    if (twai_get_status_info(&st) == ESP_OK) {
+        if (st.state == TWAI_STATE_BUS_OFF) {
+            ESP_LOGW(TAG, "TWAI en BUS_OFF, iniciando recuperación...");
+            twai_initiate_recovery();
+            vTaskDelay(pdMS_TO_TICKS(100));
+            twai_start();
+        }
+    }
+}
+
+void psa_can_flush_rx(void) {
+    if (!s_can_initialized) return;
+    twai_message_t msg;
+    while (twai_receive(&msg, 0) == ESP_OK) {
+        /* descartar */
+    }
+}
+
+esp_err_t psa_can_send_raw(uint32_t id, const uint8_t *data, uint8_t dlc, uint32_t timeout_ms) {
+    if (!s_can_initialized) return ESP_ERR_INVALID_STATE;
+    psa_can_check_recover();
+
+    twai_message_t msg;
+    memset(&msg, 0, sizeof(msg));
+    msg.identifier = id & 0x7FF;
+    msg.extd = 0;
+    msg.rtr = 0;
+    msg.data_length_code = dlc > 8 ? 8 : dlc;
+    if (data && dlc > 0) {
+        memcpy(msg.data, data, msg.data_length_code);
+    }
+
+    return twai_transmit(&msg, pdMS_TO_TICKS(timeout_ms));
+}
+
+static esp_err_t send_flow_control(uint32_t tx_id) {
+    /* FC: CTS (0x30), BS=0 (sin límite de bloques), STmin=0x05 (5 ms) */
+    uint8_t fc[8] = {0x30, 0x00, 0x05, 0x00, 0x00, 0x00, 0x00, 0x00};
+    return psa_can_send_raw(tx_id, fc, 8, 200);
+}
+
+esp_err_t psa_isotp_send(uint32_t tx_id, uint32_t rx_id, const uint8_t *payload, size_t len, uint32_t timeout_ms) {
+    if (!payload || len == 0 || len > PSA_ISOTP_MAX_PAYLOAD) {
+        return ESP_ERR_INVALID_ARG;
+    }
+
+    /* Single Frame (<= 7 bytes) */
+    if (len <= 7) {
+        uint8_t frame[8] = {0};
+        frame[0] = (uint8_t)len;
+        memcpy(&frame[1], payload, len);
+        return psa_can_send_raw(tx_id, frame, 8, timeout_ms);
+    }
+
+    /* Multi-Frame: First Frame */
+    uint8_t ff[8] = {0};
+    ff[0] = (uint8_t)(0x10 | ((len >> 8) & 0x0F));
+    ff[1] = (uint8_t)(len & 0xFF);
+    memcpy(&ff[2], payload, 6);
+
+    esp_err_t err = psa_can_send_raw(tx_id, ff, 8, timeout_ms);
+    if (err != ESP_OK) return err;
+
+    size_t offset = 6;
+    uint8_t seq = 1;
+    uint8_t block_size = 0;
+    uint8_t st_min_ms = 5;
+    uint8_t frames_in_block = 0;
+
+    /* Esperar Flow Control (0x30 = CTS, 0x31 = Wait, 0x32 = Overflow) */
+    bool need_fc = true;
+
+    while (offset < len) {
+        if (need_fc) {
+            int64_t deadline = now_ms() + (int64_t)timeout_ms;
+            bool got_cts = false;
+            while (now_ms() < deadline) {
+                twai_message_t rx;
+                if (twai_receive(&rx, pdMS_TO_TICKS(50)) == ESP_OK) {
+                    if (rx.extd || rx.identifier != (rx_id & 0x7FF) || rx.data_length_code < 3) {
+                        continue;
+                    }
+                    uint8_t pci = rx.data[0] & 0xF0;
+                    if (pci == 0x30) {
+                        uint8_t fs = rx.data[0] & 0x0F;
+                        if (fs == 0x00) { /* CTS */
+                            block_size = rx.data[1];
+                            uint8_t st = rx.data[2];
+                            st_min_ms = (st <= 0x7F) ? st : 1;
+                            if (st_min_ms < 2) st_min_ms = 2;
+                            frames_in_block = 0;
+                            got_cts = true;
+                            need_fc = false;
+                            break;
+                        } else if (fs == 0x01) { /* WAIT */
+                            deadline = now_ms() + (int64_t)timeout_ms;
+                        } else { /* OVERFLOW */
+                            return ESP_ERR_NO_MEM;
+                        }
+                    }
+                }
+            }
+            if (!got_cts) {
+                return ESP_ERR_TIMEOUT;
+            }
+        }
+
+        /* Consecutive Frame */
+        uint8_t cf[8] = {0};
+        cf[0] = (uint8_t)(0x20 | (seq & 0x0F));
+        size_t chunk = len - offset;
+        if (chunk > 7) chunk = 7;
+        memcpy(&cf[1], payload + offset, chunk);
+
+        err = psa_can_send_raw(tx_id, cf, 8, timeout_ms);
+        if (err != ESP_OK) return err;
+
+        offset += chunk;
+        seq = (uint8_t)((seq + 1) & 0x0F);
+        frames_in_block++;
+
+        if (block_size > 0 && frames_in_block >= block_size && offset < len) {
+            need_fc = true;
+        } else if (offset < len && st_min_ms > 0) {
+            vTaskDelay(pdMS_TO_TICKS(st_min_ms));
+        }
+    }
+
+    return ESP_OK;
+}
+
+esp_err_t psa_isotp_recv(uint32_t tx_id, uint32_t rx_id, uint8_t *out_buf, size_t out_max, size_t *out_len, uint32_t timeout_ms) {
+    if (!out_buf || !out_len || out_max == 0) {
+        return ESP_ERR_INVALID_ARG;
+    }
+    *out_len = 0;
+
+    int64_t deadline = now_ms() + (int64_t)timeout_ms;
+    bool assembling = false;
+    size_t expected_len = 0;
+    size_t received = 0;
+    uint8_t expected_seq = 1;
+
+    while (now_ms() < deadline) {
+        twai_message_t rx;
+        if (twai_receive(&rx, pdMS_TO_TICKS(50)) != ESP_OK) {
+            continue;
+        }
+        if (rx.extd || rx.identifier != (rx_id & 0x7FF) || rx.data_length_code < 2) {
+            continue;
+        }
+
+        uint8_t pci_type = rx.data[0] & 0xF0;
+
+        if (!assembling) {
+            if (pci_type == 0x00) {
+                /* Single Frame */
+                uint8_t sf_len = rx.data[0] & 0x0F;
+                if (sf_len == 0 || sf_len > 7) continue;
+
+                /* UDS/KWP Response Pending (7F xx 78): extender timeout y seguir esperando */
+                if (sf_len >= 3 && rx.data[1] == 0x7F && rx.data[3] == 0x78) {
+                    deadline = now_ms() + (int64_t)timeout_ms + 2000;
+                    continue;
+                }
+
+                if (sf_len > out_max) return ESP_ERR_NO_MEM;
+                memcpy(out_buf, &rx.data[1], sf_len);
+                *out_len = sf_len;
+                return ESP_OK;
+            } else if (pci_type == 0x10) {
+                /* First Frame */
+                expected_len = (((size_t)(rx.data[0] & 0x0F)) << 8) | rx.data[1];
+                if (expected_len == 0 || expected_len > out_max) {
+                    return ESP_ERR_NO_MEM;
+                }
+                size_t first_copy = expected_len < 6 ? expected_len : 6;
+                memcpy(out_buf, &rx.data[2], first_copy);
+                received = first_copy;
+                expected_seq = 1;
+                assembling = true;
+
+                esp_err_t err = send_flow_control(tx_id);
+                if (err != ESP_OK) return err;
+                deadline = now_ms() + (int64_t)timeout_ms;
+            }
+        } else if (pci_type == 0x20) {
+            /* Consecutive Frame */
+            uint8_t seq = rx.data[0] & 0x0F;
+            if (seq != expected_seq) {
+                ESP_LOGW(TAG, "Secuencia ISO-TP inesperada: esperado %u, recibido %u", expected_seq, seq);
+                return ESP_ERR_INVALID_RESPONSE;
+            }
+            size_t rem = expected_len - received;
+            size_t chunk = rem > 7 ? 7 : rem;
+            memcpy(out_buf + received, &rx.data[1], chunk);
+            received += chunk;
+            expected_seq = (uint8_t)((expected_seq + 1) & 0x0F);
+            deadline = now_ms() + (int64_t)timeout_ms;
+
+            if (received >= expected_len) {
+                *out_len = received;
+                return ESP_OK;
+            }
+        }
+    }
+
+    return ESP_ERR_TIMEOUT;
+}
+
+esp_err_t psa_isotp_request(uint32_t tx_id, uint32_t rx_id,
+                            const uint8_t *req, size_t req_len,
+                            uint8_t *resp, size_t resp_max, size_t *resp_len,
+                            uint32_t timeout_ms) {
+    psa_can_flush_rx();
+    esp_err_t err = psa_isotp_send(tx_id, rx_id, req, req_len, timeout_ms);
+    if (err != ESP_OK) return err;
+    return psa_isotp_recv(tx_id, rx_id, resp, resp_max, resp_len, timeout_ms);
+}
