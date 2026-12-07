@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <sys/stat.h>
 
 #include "cJSON.h"
@@ -11,6 +12,8 @@
 #include "esp_netif.h"
 #include "esp_spiffs.h"
 #include "esp_wifi.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 #include "nvs_flash.h"
 
 #include "psa_diag.h"
@@ -47,6 +50,41 @@ extern const uint8_t style_css_end[]    asm("_binary_style_css_end");
 extern const uint8_t app_js_start[]     asm("_binary_app_js_start");
 extern const uint8_t app_js_end[]       asm("_binary_app_js_end");
 
+/* Estado del relé OBD (solo efectivo cuando OBD_RELAY_GPIO >= 0) */
+static int s_obd_relay_level = 0; /* 0 = 6/14, 1 = 3/8 */
+static bool s_obd_pins_known = false;
+
+static void set_obd_pins(bool use_3_8) {
+    s_obd_relay_level = use_3_8 ? 1 : 0;
+#if OBD_RELAY_GPIO >= 0
+    gpio_set_level((gpio_num_t)OBD_RELAY_GPIO, s_obd_relay_level);
+    vTaskDelay(pdMS_TO_TICKS(40));
+#endif
+}
+
+static const char *current_obd_pins_str(void) {
+#if OBD_RELAY_GPIO >= 0
+    return s_obd_relay_level ? "3_8" : "6_14";
+#else
+    return "manual";
+#endif
+}
+
+static bool is_nea2020_ecu(const char *ecu_id) {
+    if (!ecu_id || !ecu_id[0]) return false;
+    return (strcasecmp(ecu_id, "IVI") == 0 ||
+            strcasecmp(ecu_id, "FMUX_IVI") == 0 ||
+            strcasecmp(ecu_id, "BSRF") == 0 ||
+            strcasecmp(ecu_id, "RTBM") == 0);
+}
+
+static bool needs_extended_reboot(const char *ecu_id) {
+    if (!ecu_id || !ecu_id[0]) return false;
+    return (strcasecmp(ecu_id, "IVI") == 0 ||
+            strcasecmp(ecu_id, "BSRF") == 0 ||
+            strcasecmp(ecu_id, "RTBM") == 0);
+}
+
 /* ---------- Helpers HTTP ---------- */
 
 static esp_err_t send_json_resp(httpd_req_t *req, int status_code, cJSON *obj) {
@@ -69,7 +107,7 @@ static esp_err_t send_json_resp(httpd_req_t *req, int status_code, cJSON *obj) {
 
 static cJSON *read_json_body(httpd_req_t *req) {
     size_t len = req->content_len;
-    if (len == 0 || len > 8192) return NULL;
+    if (len == 0 || len > 12288) return NULL;
 
     char *buf = malloc(len + 1);
     if (!buf) return NULL;
@@ -165,6 +203,8 @@ static esp_err_t h_api_status(httpd_req_t *req) {
     snprintf(hex_id, sizeof(hex_id), "%03lX", (unsigned long)st.rx_id);
     cJSON_AddStringToObject(res, "rx_id", st.connected ? hex_id : "");
     cJSON_AddStringToObject(res, "protocol", psa_proto_to_str(st.protocol));
+    cJSON_AddStringToObject(res, "obd_pins", current_obd_pins_str());
+    cJSON_AddNumberToObject(res, "hw_rev", HW_REV_V3 ? 3 : 2);
     return send_json_resp(req, 200, res);
 }
 
@@ -177,10 +217,11 @@ static esp_err_t h_api_connect(httpd_req_t *req) {
         return send_json_resp(req, 400, err);
     }
 
-    const cJSON *j_tx = cJSON_GetObjectItem(body, "tx_id");
-    const cJSON *j_rx = cJSON_GetObjectItem(body, "rx_id");
+    const cJSON *j_tx    = cJSON_GetObjectItem(body, "tx_id");
+    const cJSON *j_rx    = cJSON_GetObjectItem(body, "rx_id");
     const cJSON *j_proto = cJSON_GetObjectItem(body, "protocol");
-    const cJSON *j_pins = cJSON_GetObjectItem(body, "obd_pins");
+    const cJSON *j_pins  = cJSON_GetObjectItem(body, "obd_pins");
+    const cJSON *j_ecu   = cJSON_GetObjectItem(body, "ecu_id");
 
     uint32_t tx_id = (j_tx && cJSON_IsString(j_tx)) ? (uint32_t)strtoul(j_tx->valuestring, NULL, 16) : 0;
     uint32_t rx_id = (j_rx && cJSON_IsString(j_rx)) ? (uint32_t)strtoul(j_rx->valuestring, NULL, 16) : 0;
@@ -189,21 +230,59 @@ static esp_err_t h_api_connect(httpd_req_t *req) {
         psa_proto_from_str(j_proto->valuestring, &proto);
     }
 
-#if OBD_RELAY_GPIO >= 0
-    /* Si la web indica "6_14" (NEA2020) -> relé OFF (0); por defecto "3_8" -> relé ON (1) */
-    int relay_level = (j_pins && cJSON_IsString(j_pins) && strcmp(j_pins->valuestring, "6_14") == 0) ? 0 : 1;
-    gpio_set_level((gpio_num_t)OBD_RELAY_GPIO, relay_level);
-    vTaskDelay(pdMS_TO_TICKS(30));
-#else
-    (void)j_pins;
-#endif
+    char pins_mode[16] = "auto";
+    if (j_pins && cJSON_IsString(j_pins) && j_pins->valuestring[0]) {
+        snprintf(pins_mode, sizeof(pins_mode), "%s", j_pins->valuestring);
+    }
+    char ecu_id[48] = {0};
+    if (j_ecu && cJSON_IsString(j_ecu)) {
+        snprintf(ecu_id, sizeof(ecu_id), "%s", j_ecu->valuestring);
+    }
     cJSON_Delete(body);
 
     char emsg[128] = {0};
-    esp_err_t err = psa_diag_connect(tx_id, rx_id, proto, emsg, sizeof(emsg));
+    esp_err_t err = ESP_FAIL;
+
+#if OBD_RELAY_GPIO >= 0
+    if (strcmp(pins_mode, "6_14") == 0) {
+        set_obd_pins(false);
+        err = psa_diag_connect(tx_id, rx_id, proto, emsg, sizeof(emsg));
+        if (err == ESP_OK) s_obd_pins_known = true;
+    } else if (strcmp(pins_mode, "3_8") == 0) {
+        set_obd_pins(true);
+        err = psa_diag_connect(tx_id, rx_id, proto, emsg, sizeof(emsg));
+        if (err == ESP_OK) s_obd_pins_known = true;
+    } else {
+        /* Modo automático: KWP siempre usa 3/8; en UDS elige bus preferido y hace fallback si hay timeout */
+        bool try_3_8_first = true;
+        if (proto == PSA_PROTO_UDS) {
+            if (is_nea2020_ecu(ecu_id)) {
+                try_3_8_first = false;
+            } else if (s_obd_pins_known) {
+                try_3_8_first = (s_obd_relay_level != 0);
+            }
+        }
+        set_obd_pins(try_3_8_first);
+        err = psa_diag_connect(tx_id, rx_id, proto, emsg, sizeof(emsg));
+        if (err == ESP_ERR_TIMEOUT && proto == PSA_PROTO_UDS) {
+            ESP_LOGI(TAG, "Auto-OBD: sin respuesta en %s, probando %s...",
+                     try_3_8_first ? "3/8" : "6/14", try_3_8_first ? "6/14" : "3/8");
+            set_obd_pins(!try_3_8_first);
+            err = psa_diag_connect(tx_id, rx_id, proto, emsg, sizeof(emsg));
+        }
+        if (err == ESP_OK) s_obd_pins_known = true;
+    }
+#else
+    (void)pins_mode;
+    (void)ecu_id;
+    (void)set_obd_pins;
+    (void)is_nea2020_ecu;
+    err = psa_diag_connect(tx_id, rx_id, proto, emsg, sizeof(emsg));
+#endif
 
     cJSON *res = cJSON_CreateObject();
     cJSON_AddBoolToObject(res, "ok", err == ESP_OK);
+    cJSON_AddStringToObject(res, "obd_pins", current_obd_pins_str());
     if (err != ESP_OK) cJSON_AddStringToObject(res, "error", emsg);
     return send_json_resp(req, 200, res);
 }
@@ -236,7 +315,7 @@ static esp_err_t h_api_read_zone(httpd_req_t *req) {
     snprintf(zone, sizeof(zone), "%s", j_zone->valuestring);
     cJSON_Delete(body);
 
-    uint8_t *buf = malloc(1024);
+    uint8_t *buf = malloc(PSA_ISOTP_MAX_PAYLOAD);
     if (!buf) {
         cJSON *err = cJSON_CreateObject();
         cJSON_AddBoolToObject(err, "ok", false);
@@ -246,7 +325,7 @@ static esp_err_t h_api_read_zone(httpd_req_t *req) {
 
     size_t out_len = 0;
     char emsg[128] = {0};
-    esp_err_t err = psa_diag_read_zone(zone, buf, 1024, &out_len, emsg, sizeof(emsg));
+    esp_err_t err = psa_diag_read_zone(zone, buf, PSA_ISOTP_MAX_PAYLOAD, &out_len, emsg, sizeof(emsg));
 
     cJSON *res = cJSON_CreateObject();
     cJSON_AddBoolToObject(res, "ok", err == ESP_OK);
@@ -287,7 +366,7 @@ static esp_err_t h_api_write_zone(httpd_req_t *req) {
         return send_json_resp(req, 400, err);
     }
 
-    uint8_t *raw = malloc(1024);
+    uint8_t *raw = malloc(PSA_ISOTP_MAX_PAYLOAD);
     if (!raw) {
         cJSON_Delete(body);
         cJSON *err = cJSON_CreateObject();
@@ -296,9 +375,9 @@ static esp_err_t h_api_write_zone(httpd_req_t *req) {
         return send_json_resp(req, 500, err);
     }
 
-    int dlen = psa_hex_to_bytes(j_data->valuestring, raw, 1024);
+    int dlen = psa_hex_to_bytes(j_data->valuestring, raw, PSA_ISOTP_MAX_PAYLOAD);
     const char *key_hex = (j_key && cJSON_IsString(j_key)) ? j_key->valuestring : "";
-    bool trace = (j_trc && cJSON_IsBool(j_trc)) ? cJSON_IsTrue(j_trc) : true;
+    bool trace = (j_trc && cJSON_IsBool(j_trc)) ? cJSON_IsTrue(j_trc) : false;
 
     char emsg[128] = {0};
     esp_err_t err = ESP_ERR_INVALID_ARG;
@@ -317,8 +396,106 @@ static esp_err_t h_api_write_zone(httpd_req_t *req) {
     return send_json_resp(req, 200, res);
 }
 
+static esp_err_t h_api_traceability(httpd_req_t *req) {
+    char emsg[128] = {0};
+    esp_err_t err = psa_diag_write_traceability(emsg, sizeof(emsg));
+    cJSON *res = cJSON_CreateObject();
+    cJSON_AddBoolToObject(res, "ok", err == ESP_OK);
+    if (err != ESP_OK) cJSON_AddStringToObject(res, "error", emsg);
+    return send_json_resp(req, 200, res);
+}
+
+static esp_err_t h_api_reboot(httpd_req_t *req) {
+    bool extended = false;
+    cJSON *body = read_json_body(req);
+    if (body) {
+        const cJSON *j_ecu = cJSON_GetObjectItem(body, "ecu_id");
+        const cJSON *j_ext = cJSON_GetObjectItem(body, "extended");
+        if (j_ext && cJSON_IsBool(j_ext)) {
+            extended = cJSON_IsTrue(j_ext);
+        } else if (j_ecu && cJSON_IsString(j_ecu)) {
+            extended = needs_extended_reboot(j_ecu->valuestring);
+        }
+        cJSON_Delete(body);
+    }
+
+    char emsg[128] = {0};
+    esp_err_t err = psa_diag_reboot(extended, emsg, sizeof(emsg));
+    cJSON *res = cJSON_CreateObject();
+    cJSON_AddBoolToObject(res, "ok", err == ESP_OK);
+    if (err != ESP_OK) cJSON_AddStringToObject(res, "error", emsg);
+    return send_json_resp(req, 200, res);
+}
+
+static esp_err_t h_api_routine(httpd_req_t *req) {
+    cJSON *body = read_json_body(req);
+    if (!body) {
+        cJSON *err = cJSON_CreateObject();
+        cJSON_AddBoolToObject(err, "ok", false);
+        cJSON_AddStringToObject(err, "error", "JSON inválido");
+        return send_json_resp(req, 400, err);
+    }
+
+    const cJSON *j_rid  = cJSON_GetObjectItem(body, "routine");
+    const cJSON *j_pins = cJSON_GetObjectItem(body, "obd_pins");
+    if (!j_rid || !cJSON_IsString(j_rid) || !j_rid->valuestring[0]) {
+        cJSON_Delete(body);
+        cJSON *err = cJSON_CreateObject();
+        cJSON_AddBoolToObject(err, "ok", false);
+        cJSON_AddStringToObject(err, "error", "Falta campo 'routine'");
+        return send_json_resp(req, 400, err);
+    }
+
+    char routine_id[32];
+    snprintf(routine_id, sizeof(routine_id), "%s", j_rid->valuestring);
+    char pins_mode[16] = "auto";
+    if (j_pins && cJSON_IsString(j_pins) && j_pins->valuestring[0]) {
+        snprintf(pins_mode, sizeof(pins_mode), "%s", j_pins->valuestring);
+    }
+    cJSON_Delete(body);
+
+    char detail[128] = {0};
+    bool opened = false;
+    esp_err_t err = ESP_FAIL;
+
+#if OBD_RELAY_GPIO >= 0
+    if (strcmp(pins_mode, "6_14") == 0) {
+        set_obd_pins(false);
+        err = psa_diag_run_routine(routine_id, &opened, detail, sizeof(detail));
+    } else if (strcmp(pins_mode, "3_8") == 0) {
+        set_obd_pins(true);
+        err = psa_diag_run_routine(routine_id, &opened, detail, sizeof(detail));
+    } else {
+        bool try_3_8_first = s_obd_pins_known ? (s_obd_relay_level != 0) : true;
+        set_obd_pins(try_3_8_first);
+        err = psa_diag_run_routine(routine_id, &opened, detail, sizeof(detail));
+        if (err == ESP_ERR_TIMEOUT && !opened) {
+            ESP_LOGI(TAG, "Auto-OBD rutina '%s': sin respuesta en %s, probando %s...",
+                     routine_id, try_3_8_first ? "3/8" : "6/14", try_3_8_first ? "6/14" : "3/8");
+            set_obd_pins(!try_3_8_first);
+            err = psa_diag_run_routine(routine_id, &opened, detail, sizeof(detail));
+        }
+        if (err == ESP_OK || opened) s_obd_pins_known = true;
+    }
+#else
+    (void)pins_mode;
+    err = psa_diag_run_routine(routine_id, &opened, detail, sizeof(detail));
+#endif
+
+    cJSON *res = cJSON_CreateObject();
+    cJSON_AddBoolToObject(res, "ok", err == ESP_OK);
+    cJSON_AddStringToObject(res, "routine", routine_id);
+    cJSON_AddStringToObject(res, "obd_pins", current_obd_pins_str());
+    if (err == ESP_OK) {
+        cJSON_AddStringToObject(res, "message", detail);
+    } else {
+        cJSON_AddStringToObject(res, "error", detail);
+    }
+    return send_json_resp(req, 200, res);
+}
+
 static esp_err_t h_api_read_dtc(httpd_req_t *req) {
-    uint8_t *buf = malloc(1024);
+    uint8_t *buf = malloc(PSA_ISOTP_MAX_PAYLOAD);
     if (!buf) {
         cJSON *err = cJSON_CreateObject();
         cJSON_AddBoolToObject(err, "ok", false);
@@ -328,7 +505,7 @@ static esp_err_t h_api_read_dtc(httpd_req_t *req) {
 
     size_t out_len = 0;
     char emsg[128] = {0};
-    esp_err_t err = psa_diag_read_dtc(buf, 1024, &out_len, emsg, sizeof(emsg));
+    esp_err_t err = psa_diag_read_dtc(buf, PSA_ISOTP_MAX_PAYLOAD, &out_len, emsg, sizeof(emsg));
 
     cJSON *res = cJSON_CreateObject();
     cJSON_AddBoolToObject(res, "ok", err == ESP_OK);
@@ -365,28 +542,56 @@ static esp_err_t h_api_raw(httpd_req_t *req) {
     }
 
     psa_session_status_t st = psa_diag_get_status();
-    const cJSON *j_tx  = cJSON_GetObjectItem(body, "tx_id");
-    const cJSON *j_rx  = cJSON_GetObjectItem(body, "rx_id");
-    const cJSON *j_hex = cJSON_GetObjectItem(body, "hex");
+    const cJSON *j_tx   = cJSON_GetObjectItem(body, "tx_id");
+    const cJSON *j_rx   = cJSON_GetObjectItem(body, "rx_id");
+    const cJSON *j_hex  = cJSON_GetObjectItem(body, "hex");
+    const cJSON *j_pins = cJSON_GetObjectItem(body, "obd_pins");
 
     uint32_t tx_id = (j_tx && cJSON_IsString(j_tx) && j_tx->valuestring[0]) ? (uint32_t)strtoul(j_tx->valuestring, NULL, 16) : st.tx_id;
     uint32_t rx_id = (j_rx && cJSON_IsString(j_rx) && j_rx->valuestring[0]) ? (uint32_t)strtoul(j_rx->valuestring, NULL, 16) : st.rx_id;
 
-    uint8_t req_buf[256];
-    int rlen = (j_hex && cJSON_IsString(j_hex)) ? psa_hex_to_bytes(j_hex->valuestring, req_buf, sizeof(req_buf)) : -1;
+#if OBD_RELAY_GPIO >= 0
+    if (j_pins && cJSON_IsString(j_pins)) {
+        if (strcmp(j_pins->valuestring, "6_14") == 0) set_obd_pins(false);
+        else if (strcmp(j_pins->valuestring, "3_8") == 0) set_obd_pins(true);
+    }
+#else
+    (void)j_pins;
+#endif
+
+    uint8_t *req_buf = malloc(1024);
+    if (!req_buf) {
+        cJSON_Delete(body);
+        cJSON *err = cJSON_CreateObject();
+        cJSON_AddBoolToObject(err, "ok", false);
+        cJSON_AddStringToObject(err, "error", "Sin memoria");
+        return send_json_resp(req, 500, err);
+    }
+    int rlen = (j_hex && cJSON_IsString(j_hex)) ? psa_hex_to_bytes(j_hex->valuestring, req_buf, 1024) : -1;
     cJSON_Delete(body);
 
     if (rlen <= 0 || tx_id == 0 || rx_id == 0) {
+        free(req_buf);
         cJSON *err = cJSON_CreateObject();
         cJSON_AddBoolToObject(err, "ok", false);
         cJSON_AddStringToObject(err, "error", "Revisa tx_id, rx_id y trama hex");
         return send_json_resp(req, 400, err);
     }
 
-    uint8_t *resp = malloc(1024);
+    uint8_t *resp = malloc(PSA_ISOTP_MAX_PAYLOAD);
+    if (!resp) {
+        free(req_buf);
+        cJSON *err = cJSON_CreateObject();
+        cJSON_AddBoolToObject(err, "ok", false);
+        cJSON_AddStringToObject(err, "error", "Sin memoria");
+        return send_json_resp(req, 500, err);
+    }
+
     size_t resp_len = 0;
     char emsg[128] = {0};
-    esp_err_t err = psa_diag_raw_request(tx_id, rx_id, req_buf, (size_t)rlen, resp, 1024, &resp_len, emsg, sizeof(emsg));
+    esp_err_t err = psa_diag_raw_request(tx_id, rx_id, req_buf, (size_t)rlen,
+                                         resp, PSA_ISOTP_MAX_PAYLOAD, &resp_len, emsg, sizeof(emsg));
+    free(req_buf);
 
     cJSON *res = cJSON_CreateObject();
     cJSON_AddBoolToObject(res, "ok", err == ESP_OK);
@@ -449,7 +654,7 @@ static void init_wifi_ap(void) {
 
 static void start_webserver(void) {
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
-    config.max_uri_handlers = 20;
+    config.max_uri_handlers = 24;
     config.uri_match_fn = httpd_uri_match_wildcard;
     config.stack_size = 8192;
 
@@ -460,20 +665,23 @@ static void start_webserver(void) {
     }
 
     const httpd_uri_t uris[] = {
-        { .uri = "/",               .method = HTTP_GET,  .handler = h_index },
-        { .uri = "/style.css",      .method = HTTP_GET,  .handler = h_style },
-        { .uri = "/app.js",         .method = HTTP_GET,  .handler = h_appjs },
-        { .uri = "/api/catalog",    .method = HTTP_GET,  .handler = h_catalog },
-        { .uri = "/api/status",     .method = HTTP_GET,  .handler = h_api_status },
-        { .uri = "/api/connect",    .method = HTTP_POST, .handler = h_api_connect },
-        { .uri = "/api/disconnect", .method = HTTP_POST, .handler = h_api_disconnect },
-        { .uri = "/api/read_zone",  .method = HTTP_POST, .handler = h_api_read_zone },
-        { .uri = "/api/write_zone", .method = HTTP_POST, .handler = h_api_write_zone },
-        { .uri = "/api/read_dtc",   .method = HTTP_POST, .handler = h_api_read_dtc },
-        { .uri = "/api/clear_dtc",  .method = HTTP_POST, .handler = h_api_clear_dtc },
-        { .uri = "/api/raw",        .method = HTTP_POST, .handler = h_api_raw },
-        { .uri = "/e/*",            .method = HTTP_GET,  .handler = h_spiffs_file },
-        { .uri = "/d/*",            .method = HTTP_GET,  .handler = h_spiffs_file },
+        { .uri = "/",                 .method = HTTP_GET,  .handler = h_index },
+        { .uri = "/style.css",        .method = HTTP_GET,  .handler = h_style },
+        { .uri = "/app.js",           .method = HTTP_GET,  .handler = h_appjs },
+        { .uri = "/api/catalog",      .method = HTTP_GET,  .handler = h_catalog },
+        { .uri = "/api/status",       .method = HTTP_GET,  .handler = h_api_status },
+        { .uri = "/api/connect",      .method = HTTP_POST, .handler = h_api_connect },
+        { .uri = "/api/disconnect",   .method = HTTP_POST, .handler = h_api_disconnect },
+        { .uri = "/api/read_zone",    .method = HTTP_POST, .handler = h_api_read_zone },
+        { .uri = "/api/write_zone",   .method = HTTP_POST, .handler = h_api_write_zone },
+        { .uri = "/api/traceability", .method = HTTP_POST, .handler = h_api_traceability },
+        { .uri = "/api/reboot",       .method = HTTP_POST, .handler = h_api_reboot },
+        { .uri = "/api/routine",      .method = HTTP_POST, .handler = h_api_routine },
+        { .uri = "/api/read_dtc",     .method = HTTP_POST, .handler = h_api_read_dtc },
+        { .uri = "/api/clear_dtc",    .method = HTTP_POST, .handler = h_api_clear_dtc },
+        { .uri = "/api/raw",          .method = HTTP_POST, .handler = h_api_raw },
+        { .uri = "/e/*",              .method = HTTP_GET,  .handler = h_spiffs_file },
+        { .uri = "/d/*",              .method = HTTP_GET,  .handler = h_spiffs_file },
     };
 
     for (size_t i = 0; i < sizeof(uris) / sizeof(uris[0]); ++i) {

@@ -4,14 +4,14 @@
   <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAAYFBMVEXq9fyt0e2SyvmIwfN3sOhvkbMvhfYteuBMZIEsZrIgZMIdVaQwR2UZRYMbNVwTKkwSIDcQHDAPGzAQGy4PGy4PGy0PGi8PGi4PGi0NGzIOGCoNFCIKFCcKEB4FDSAECBZjzb3DAAAEz0lEQVR42mVW2aKsJhB0AWGQfcyILPL/f5lqPHNzkvAwolT1UjT0TOevEXLzrpQcY8JbDKkU51sKvzHTzxOIkNplhFA2tho/xD6tEsJc5TflSzhjKh/Ajd2F2F1JuTiaWfqWSoqP0S8hHUfJtBRLad6oba9534TxrRTyas4ycMc/HjK8m9pLOa5cqhNKCVtbvmJpHaaUzYQ/DhDgKIVitk2ofd+NzzGl4oVwDYnkjzH4KrbNFCjx9ZDO5q3FCuyqnM+Pb7tqF8SqalNK7cZYX+KvHKrZrXUut3KJV4kxtn1vMYayb5C55OxhLv0hfLKHT+RY813ctpfwIQ/xQqA24+P1omWfPw8hxWIFlKiWr/oudjMtECE0mt565boCsNkRFHmIsCTExVcuF+4bzLayvwpRyyUXiYUMAjwj20FAakJ4pvvtmOzdKtuUKk7ZDvu2d716JTaV05D1jEhBDEJF4dyaa++7Mf3ymss7NJ8tESB0jhQSpUA5XavswXe9LMvKbS1WrpiCEW+5BAUIkhg5kHjKXIDafANPuIUx+l2Jke0ie7U7kngIZ3YO3rnXHvh1mQfjB78u+vb64ojzcnnImlLWfF1WZm5nl3nCWB/KSvN50e62cAgN/ZA1VruwDao1tb+1lFrPQGHgoendY0+g+8bgLIAQbrkOlZW4ENj7Un6eKJhp9soVyeUlVKedguQPgTPgO8qmS5i15pYPQd5Gz/PCuxe0LBgfHlJl7MGXJpcVgXBHIa2z5choXV538QOwrT7F6V3duikqSxSPoWzn2T+a+nkQ9xaoJNu+LbaGKUBKhRdbrtgMqbFo/agqLeEZCPFhoDZB6JzdhvCf0DRj6yz1dx/AXBlD8R6BKrFzToSbyYoyjrg3vGeMSTeR4ZG2hgXmEPkZUetVsvqesl+131xOn2ZENUyEaWZj++jhX8xUYdonVS8cijBPyNk7FOJFx6VkZiT0D05KF8I8cct8pQMScZPYN3MVtaQTEUaQ76Yt2Xb9vrsjPxq3RacUkxe26JBoH0B2sL8HnVFpXPJpkrXKacLU3RIWIWIDqFQ6cSmA4CEbicCd45yTZUmeOLeO3S8O2d0FQhhHdIQn1M2xp0xnKSVikSDMmL41K6+F3y9AbPk8hOxwYHGs2KujvuQMPC8NfuZZds3ai+EE4dj/HFEiEH5eB+HycubeS+k9n/GjWX9h/+WtcEeF7yWgLk2nEgS92141n2no3O2ukQOdV30peDieqxKlQkXDKIfddMp3DNmN+hIW2/5KPxdZOuMp/3gw3c4PftaDMEJaeIjxHIRjtJ+bGERQxtpKOs2yOvtDWJHDaELDwzH64Y9KIOx7x42n79733Sq9DpVwPf27xx10LigHeBD7npwL6COWCPeL8Ef6TTjQjUKXnJLeO1oI3Bg84IOSBv5piT8d6HhGqB6EazOAolGN382B4OtouwNEST/jmweqCmjqQAZ4G0b8528CJvFh5HPVqA2qcxAKVXWXzC7UJ6EkYR4Pj07n+a6crboWR9fQc/FUvTKe//fX4UvIQer6jmi61ICBj0e10uf4H8JxfJ4ksH/ILwWUL/UPtCjU/p3fj45fwnuM4/0oFYbCKEfCH0fCl0ALuDfiv1V6NHgef4VyebL/v5Xj/Bv+KopoUlCIFgAAAABJRU5ErkJggg==">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LionCode — ESP32</title>
+  <title>LionCode — Diagnosis PSA / Stellantis</title>
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
   <header class="topbar">
-    <div>
+    <div class="brand">
       <h1><img class="logo" alt="LionCode" src="data:image/png;base64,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"></h1>
-      <small data-i18n="subtitle">ESP32-C3 Standalone · UDS / KWP_HAB / KWP_IS (53 ECUs)</small>
+      <small id="topSubtitle" data-i18n="subtitle">Diagnosis autónoma PSA / Stellantis</small>
     </div>
     <div class="topbar-right">
       <div class="lang-switch" id="langSwitch">
@@ -25,88 +25,232 @@
   </header>
 
   <main class="container">
-    <!-- Panel de selección de ECU -->
-    <section class="card">
-      <div class="row wrap">
-        <div class="field grow">
-          <label for="ecuSearch" data-i18n="searchEcu">Buscar ECU / Familia</label>
-          <input id="ecuSearch" type="text" data-i18n-ph="searchEcuPh" placeholder="Ej. BSI2010, DAE, NAC, IVI, CIROCCO, INJ..." />
+    <div id="globalMsg" class="msg-banner" style="display:none;"></div>
+
+    <!-- ==================== 1. INICIO ==================== -->
+    <section id="view-home" class="view active">
+      <div class="hero-card card">
+        <div class="hero-top">
+          <div>
+            <h2 id="carTitle" data-i18n="noCarTitle">Conecta con tu vehículo</h2>
+            <p id="carSubtitle" class="muted" data-i18n="noCarSub">Pulsa «Detectar vehículo» con el contacto dado (motor parado) para identificar tu coche y el bus OBD automáticamente.</p>
+          </div>
+          <button id="btnDetectCar" class="btn primary lg" data-i18n="detectCar">Detectar vehículo</button>
         </div>
-        <div class="field grow">
-          <label for="ecuSelect" data-i18n="ecuLabel">Centralita (ECU)</label>
-          <select id="ecuSelect"></select>
+        <div id="carInfoChips" class="chips" style="display:none;"></div>
+      </div>
+
+      <div class="quick-grid">
+        <button class="quick-card" id="qaQuickScan">
+          <div class="q-badge blue">DTC</div>
+          <b data-i18n="qaScanTitle">Escaneo rápido de fallos</b>
+          <span class="muted" data-i18n="qaScanSub">Comprueba automáticamente las centralitas principales del coche.</span>
+        </button>
+
+        <button class="quick-card" id="qaEcoExit">
+          <div class="q-badge green">ECO</div>
+          <b data-i18n="qaEcoTitle">Salir de Modo Eco</b>
+          <span class="muted" data-i18n="qaEcoSub">Desactiva el ahorro de energía en BSI2010 sin perder la sesión.</span>
+        </button>
+
+        <button class="quick-card" id="qaGoMaint">
+          <div class="q-badge amber">FIX</div>
+          <b data-i18n="qaMaintTitle">Mantenimiento guiado</b>
+          <span class="muted" data-i18n="qaMaintSub">Batería 12 V, SCR / AdBlue, Stop &amp; Start y emparejar radio.</span>
+        </button>
+
+        <button class="quick-card" id="qaGoEcus">
+          <div class="q-badge purple">ECU</div>
+          <b data-i18n="qaEcusTitle">Centralitas y telecodificado</b>
+          <span class="muted" data-i18n="qaEcusSub">Cámara trasera, CarPlay, sensores, cuadro, dirección y más.</span>
+        </button>
+      </div>
+
+      <div id="quickScanPanel" class="card" style="display:none;">
+        <div class="section-head">
+          <h3 data-i18n="scanResultsTitle">Resultado del escaneo rápido</h3>
+          <button id="btnCloseScan" class="btn sm" data-i18n="close">Cerrar</button>
         </div>
-        <div class="field" id="keyWrap" style="display:none;">
-          <label for="keySelect" data-i18n="seedKey">Clave Seed-Key</label>
-          <select id="keySelect"></select>
-        </div>
-      </div>
-
-      <div class="ecu-meta" id="ecuMeta"></div>
-
-      <div class="row wrap actions">
-        <button id="btnConnect" class="btn primary" data-i18n="connect">Conectar ECU</button>
-        <button id="btnDisconnect" class="btn" disabled data-i18n="disconnect">Desconectar</button>
-        <button id="btnReadAll" class="btn accent" disabled data-i18n="readZones">Leer Zonas</button>
-        <button id="btnBackup" class="btn" disabled data-i18n="downloadBackup">Descargar Backup</button>
-        <button id="btnWriteChanged" class="btn danger" disabled><span data-i18n="writeChanges">Escribir Cambios</span> (<span id="changedCount">0</span>)</button>
-      </div>
-      <div id="msgBox" class="msg"></div>
-    </section>
-
-    <!-- Pestañas -->
-    <nav class="tabs">
-      <button class="tab active" data-tab="zones" data-i18n="tabZones">Zonas / Telecodificación</button>
-      <button class="tab" data-tab="dtcs" data-i18n="tabDtcs">Fallos (DTC)</button>
-      <button class="tab" data-tab="raw" data-i18n="tabRaw">Consola Raw ISO-TP</button>
-    </nav>
-
-    <!-- Tab Zonas -->
-    <section id="tab-zones" class="tab-panel active card">
-      <div class="row wrap" style="margin-bottom:10px;">
-        <div class="field grow">
-          <input id="zoneFilter" type="text" data-i18n-ph="zoneFilterPh" placeholder="Filtrar zona por nombre o código (ej. F190, 2101, VIN)..." />
-        </div>
-        <div id="subTabs" class="subtabs"></div>
-      </div>
-      <div id="zonesList" class="zones-list">
-        <p class="muted" data-i18n="zonesHint">Selecciona una ECU y pulsa Conectar ECU → Leer Zonas.</p>
-      </div>
-    </section>
-
-    <!-- Tab DTC -->
-    <section id="tab-dtcs" class="tab-panel card">
-      <div class="row wrap actions" style="margin-bottom:12px;">
-        <button id="btnReadDtc" class="btn primary" disabled data-i18n="readDtcs">Leer DTCs</button>
-        <button id="btnClearDtc" class="btn danger" disabled data-i18n="clearDtcs">Borrar DTCs</button>
-      </div>
-      <div id="dtcOutput" class="dtc-list">
-        <p class="muted" data-i18n="dtcHint">Conecta una ECU para leer o borrar códigos de fallo.</p>
+        <div id="quickScanProgress" class="muted" style="margin-bottom:8px;"></div>
+        <div id="quickScanResults" class="scan-list"></div>
       </div>
     </section>
 
-    <!-- Tab Raw -->
-    <section id="tab-raw" class="tab-panel card">
-      <div class="row wrap">
-        <div class="field">
-          <label for="rawTx" data-i18n="rawTx">TX ID (hex)</label>
-          <input id="rawTx" type="text" placeholder="752" />
+    <!-- ==================== 2. MANTENIMIENTO (ASISTENTES SECUENCIALES) ==================== -->
+    <section id="view-maintenance" class="view">
+      <div class="card">
+        <h2 style="margin:0 0 6px;" data-i18n="maintHeading">Mantenimiento y asistentes guiados</h2>
+        <p class="muted" style="margin:0;" data-i18n="maintIntro">Cada proceso te guía paso a paso (contacto, ejecución, verificación y cierre). Ninguna rutina de mantenimiento requiere clave Seed-Key.</p>
+      </div>
+      <div id="maintCards" class="cards-grid"></div>
+    </section>
+
+    <!-- ==================== 3. CENTRALITAS Y TELECODIFICADO ==================== -->
+    <section id="view-ecus" class="view">
+      <!-- Lista por categorías humanas -->
+      <div id="ecuBrowser">
+        <div class="card">
+          <div class="row wrap">
+            <div class="field grow">
+              <label for="humanSearch" data-i18n="searchFuncLabel">Buscar sistema o función</label>
+              <input id="humanSearch" type="text" data-i18n-ph="searchFuncPh" placeholder="Ej. aparcamiento, frenos, cámara, radio, cuadro, BSI, NAC..." />
+            </div>
+          </div>
         </div>
-        <div class="field">
-          <label for="rawRx" data-i18n="rawRx">RX ID (hex)</label>
-          <input id="rawRx" type="text" placeholder="652" />
+        <div id="humanCategories"></div>
+      </div>
+
+      <!-- Detalle de la centralita seleccionada -->
+      <div id="ecuWorkspace" style="display:none;">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <button id="btnBackToEcus" class="btn sm" style="margin-bottom:8px;" data-i18n="backToList">← Volver a centralitas</button>
+              <h2 id="wsEcuTitle" style="margin:0;"></h2>
+              <div id="wsEcuSub" class="muted" style="font-size:12px;margin-top:3px;"></div>
+            </div>
+            <div id="wsVariantWrap" class="field" style="display:none;min-width:210px;">
+              <label for="wsKeySelect" data-i18n="ecuVariant">Variante de centralita (auto Seed-Key)</label>
+              <select id="wsKeySelect"></select>
+            </div>
+          </div>
+
+          <div class="row wrap actions">
+            <button id="btnWsConnect" class="btn primary" data-i18n="connect">Conectar</button>
+            <button id="btnWsDisconnect" class="btn" disabled data-i18n="disconnect">Desconectar</button>
+            <button id="btnWsReadAll" class="btn accent" disabled data-i18n="readZones">Leer configuración</button>
+            <button id="btnWsBackup" class="btn" disabled data-i18n="downloadBackup">Descargar Backup</button>
+            <button id="btnWsReviewWrite" class="btn danger" disabled><span data-i18n="reviewSave">Revisar y guardar</span> (<span id="changedCount">0</span>)</button>
+            <button id="btnWsReboot" class="btn warn" disabled data-i18n="rebootEcu">Reiniciar ECU</button>
+          </div>
         </div>
-        <div class="field grow">
-          <label for="rawHex" data-i18n="rawHex">Trama ISO-TP (hex)</label>
-          <input id="rawHex" type="text" data-i18n-ph="rawHexPh" placeholder="Ej. 22 F1 90" />
+
+        <nav class="subnav">
+          <button class="subnav-btn active" data-ws-tab="zones" data-i18n="tabZones">Configuración / Zonas</button>
+          <button class="subnav-btn" data-ws-tab="dtcs" data-i18n="tabDtcs">Fallos (DTC)</button>
+        </nav>
+
+        <div id="ws-tab-zones" class="ws-panel active card">
+          <div class="row wrap" style="margin-bottom:10px;">
+            <div class="field grow">
+              <input id="zoneFilter" type="text" data-i18n-ph="zoneFilterPh" placeholder="Filtrar parámetro o zona (ej. cámara, VIN, luces, 2101)..." />
+            </div>
+            <div id="subTabs" class="subtabs"></div>
+          </div>
+          <div id="zonesList" class="zones-list">
+            <p class="muted" data-i18n="zonesHint">Pulsa Conectar y después Leer configuración.</p>
+          </div>
         </div>
-        <div class="field" style="align-self:flex-end;">
-          <button id="btnRawSend" class="btn primary" data-i18n="send">Enviar</button>
+
+        <div id="ws-tab-dtcs" class="ws-panel card">
+          <div class="row wrap actions" style="margin-bottom:12px;">
+            <button id="btnReadDtc" class="btn primary" disabled data-i18n="readDtcs">Leer fallos (DTC)</button>
+            <button id="btnClearDtc" class="btn danger" disabled data-i18n="clearDtcs">Borrar fallos (DTC)</button>
+          </div>
+          <div id="dtcOutput" class="dtc-list">
+            <p class="muted" data-i18n="dtcHint">Conecta esta centralita para leer o borrar sus códigos de fallo.</p>
+          </div>
         </div>
       </div>
-      <pre id="rawLog" class="console"></pre>
+    </section>
+
+    <!-- ==================== 4. MODO EXPERTO / AJUSTES ==================== -->
+    <section id="view-expert" class="view">
+      <div class="card">
+        <h3 style="margin-top:0;" data-i18n="expertEcuTitle">Selector técnico completo (53 ECUs)</h3>
+        <div class="row wrap">
+          <div class="field grow">
+            <label for="expertSearch" data-i18n="searchEcu">Buscar código técnico / familia</label>
+            <input id="expertSearch" type="text" placeholder="BSI2010, AAS_UDS_G5, DAE_BVH2, IVI..." />
+          </div>
+          <div class="field grow">
+            <label for="expertSelect" data-i18n="ecuLabel">Centralita técnica</label>
+            <select id="expertSelect"></select>
+          </div>
+          <div class="field">
+            <label for="obdPinsSelect" data-i18n="obdPins">Pines OBD (Hardware v3)</label>
+            <select id="obdPinsSelect">
+              <option value="auto" data-i18n="pinsAuto">Auto (3/8 ↔ 6/14)</option>
+              <option value="3_8">3/8 (AEE2004 / AEE2010)</option>
+              <option value="6_14">6/14 (NEA2020)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row wrap actions">
+          <button id="btnExpertOpen" class="btn primary" data-i18n="openInWorkspace">Abrir esta centralita</button>
+          <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer;">
+            <span data-i18n="restoreBackup">Cargar Backup JSON</span>
+            <input id="backupFileInput" type="file" accept=".json,application/json" style="display:none;" />
+          </label>
+        </div>
+        <p class="muted" style="font-size:12px;margin-bottom:0;" data-i18n="linNote">Nota: Las 3 unidades marcadas como [LIN] (EMF_DGT_UDS_GP, BECB_GEN4, VCI) requieren direccionamiento LIN y no responden por CAN directo.</p>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;" data-i18n="tabRaw">Consola Raw ISO-TP</h3>
+        <div class="row wrap">
+          <div class="field">
+            <label for="rawTx" data-i18n="rawTx">TX ID (hex)</label>
+            <input id="rawTx" type="text" placeholder="752" />
+          </div>
+          <div class="field">
+            <label for="rawRx" data-i18n="rawRx">RX ID (hex)</label>
+            <input id="rawRx" type="text" placeholder="652" />
+          </div>
+          <div class="field grow">
+            <label for="rawHex" data-i18n="rawHex">Trama ISO-TP (hex)</label>
+            <input id="rawHex" type="text" data-i18n-ph="rawHexPh" placeholder="Ej. 22 F1 90" />
+          </div>
+          <div class="field" style="align-self:flex-end;">
+            <button id="btnRawSend" class="btn primary" data-i18n="send">Enviar</button>
+          </div>
+        </div>
+        <pre id="rawLog" class="console"></pre>
+      </div>
+
+      <div class="card safety-card">
+        <h3 style="margin-top:0;" data-i18n="safetyTitle">Seguridad y Acerca de LionCode</h3>
+        <p class="warn-box" data-i18n="usbWarning">⚠️ No conectes el puerto USB-C a un ordenador mientras el equipo esté enchufado a la toma OBD del coche. El USB es solo para programar fuera del vehículo.</p>
+        <p class="muted" style="font-size:12px;margin-bottom:0;" data-i18n="licenseInfo">LionCode Standalone (ESP32-C3) · Software libre bajo licencia GNU GPLv3. Basado en el catálogo de PyPSADiag (Marc Postema) y el algoritmo Seed-Key PSA (Ludwig V., Wouter Bokslag &amp; Jason F.).</p>
+      </div>
     </section>
   </main>
+
+  <!-- Barra de navegación inferior (mobile-first) -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="nav-item active" data-view="home">
+      <span class="nav-ico">⌂</span>
+      <span data-i18n="navHome">Inicio</span>
+    </button>
+    <button class="nav-item" data-view="maintenance">
+      <span class="nav-ico">⚙</span>
+      <span data-i18n="navMaint">Mantenimiento</span>
+    </button>
+    <button class="nav-item" data-view="ecus">
+      <span class="nav-ico">▦</span>
+      <span data-i18n="navEcus">Centralitas</span>
+    </button>
+    <button class="nav-item" data-view="expert">
+      <span class="nav-ico">⌘</span>
+      <span data-i18n="navExpert">Experto</span>
+    </button>
+  </nav>
+
+  <!-- Modal genérico para Asistentes Secuenciales y Confirmación de Escritura -->
+  <div id="wizardOverlay" class="modal-overlay" style="display:none;">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <div id="wizStepTag" class="step-tag"></div>
+          <h3 id="wizTitle" style="margin:2px 0 0;"></h3>
+        </div>
+        <button id="wizCloseBtn" class="btn sm">✕</button>
+      </div>
+      <div class="stepper-bar"><div id="wizProgressFill" class="stepper-fill"></div></div>
+      <div id="wizBody" class="modal-body"></div>
+      <div id="wizFooter" class="modal-footer"></div>
+    </div>
+  </div>
 
   <script src="/app.js"></script>
 </body>

@@ -9,22 +9,34 @@
 
 static const char *TAG = "PSA_ISOTP";
 static bool s_can_initialized = false;
+static int s_tx_gpio = -1;
+static int s_rx_gpio = -1;
+static uint32_t s_filter_rx_id = 0; /* 0 = ACCEPT_ALL, >0 = filtro exacto 11-bit */
+
+#define PSA_TWAI_RX_QUEUE_LEN 128
+#define PSA_TWAI_TX_QUEUE_LEN 16
+#define PSA_PENDING_MAX_MS    30000
 
 static int64_t now_ms(void) {
     return esp_timer_get_time() / 1000;
 }
 
-esp_err_t psa_can_init(int tx_gpio, int rx_gpio) {
-    if (s_can_initialized) {
-        return ESP_OK;
-    }
-
-    twai_general_config_t g_config = TWAI_GENERAL_CONFIG_DEFAULT((gpio_num_t)tx_gpio, (gpio_num_t)rx_gpio, TWAI_MODE_NORMAL);
-    g_config.rx_queue_len = 32;
-    g_config.tx_queue_len = 16;
+static esp_err_t twai_install_with_filter(uint32_t rx_id) {
+    twai_general_config_t g_config = TWAI_GENERAL_CONFIG_DEFAULT(
+        (gpio_num_t)s_tx_gpio, (gpio_num_t)s_rx_gpio, TWAI_MODE_NORMAL);
+    g_config.rx_queue_len = PSA_TWAI_RX_QUEUE_LEN;
+    g_config.tx_queue_len = PSA_TWAI_TX_QUEUE_LEN;
 
     twai_timing_config_t t_config = TWAI_TIMING_CONFIG_500KBITS();
     twai_filter_config_t f_config = TWAI_FILTER_CONFIG_ACCEPT_ALL();
+
+    uint32_t id11 = rx_id & 0x7FFU;
+    if (id11 != 0) {
+        /* Filtro hardware SJA1000 single-filter para CAN estándar de 11 bits */
+        f_config.acceptance_code = (id11 << 21);
+        f_config.acceptance_mask = ~(0x7FFU << 21);
+        f_config.single_filter = true;
+    }
 
     esp_err_t err = twai_driver_install(&g_config, &t_config, &f_config);
     if (err != ESP_OK) {
@@ -35,12 +47,57 @@ esp_err_t psa_can_init(int tx_gpio, int rx_gpio) {
     err = twai_start();
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "twai_start failed: %s", esp_err_to_name(err));
+        twai_driver_uninstall();
         return err;
     }
 
+    s_filter_rx_id = id11;
     s_can_initialized = true;
-    ESP_LOGI(TAG, "TWAI iniciado a 500 kbps (TX=%d, RX=%d)", tx_gpio, rx_gpio);
     return ESP_OK;
+}
+
+esp_err_t psa_can_init(int tx_gpio, int rx_gpio) {
+    if (s_can_initialized) {
+        return ESP_OK;
+    }
+
+    s_tx_gpio = tx_gpio;
+    s_rx_gpio = rx_gpio;
+    esp_err_t err = twai_install_with_filter(0);
+    if (err == ESP_OK) {
+        ESP_LOGI(TAG, "TWAI iniciado a 500 kbps (TX=%d, RX=%d, rx_q=%d)",
+                 tx_gpio, rx_gpio, PSA_TWAI_RX_QUEUE_LEN);
+    }
+    return err;
+}
+
+esp_err_t psa_can_set_filter(uint32_t rx_id) {
+    if (!s_can_initialized) {
+        return ESP_ERR_INVALID_STATE;
+    }
+
+    uint32_t id11 = rx_id & 0x7FFU;
+    if (id11 == s_filter_rx_id) {
+        return ESP_OK;
+    }
+
+    s_can_initialized = false;
+    (void)twai_stop();
+    esp_err_t err = twai_driver_uninstall();
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "twai_driver_uninstall failed: %s", esp_err_to_name(err));
+        return err;
+    }
+
+    err = twai_install_with_filter(id11);
+    if (err == ESP_OK) {
+        if (id11 != 0) {
+            ESP_LOGI(TAG, "Filtro hardware TWAI activo: RX=0x%03lX", (unsigned long)id11);
+        } else {
+            ESP_LOGI(TAG, "Filtro hardware TWAI: ACCEPT_ALL");
+        }
+    }
+    return err;
 }
 
 void psa_can_check_recover(void) {
@@ -184,6 +241,7 @@ esp_err_t psa_isotp_recv(uint32_t tx_id, uint32_t rx_id, uint8_t *out_buf, size_
     *out_len = 0;
 
     int64_t deadline = now_ms() + (int64_t)timeout_ms;
+    int64_t hard_deadline = now_ms() + PSA_PENDING_MAX_MS;
     bool assembling = false;
     size_t expected_len = 0;
     size_t received = 0;
@@ -206,9 +264,11 @@ esp_err_t psa_isotp_recv(uint32_t tx_id, uint32_t rx_id, uint8_t *out_buf, size_
                 uint8_t sf_len = rx.data[0] & 0x0F;
                 if (sf_len == 0 || sf_len > 7) continue;
 
-                /* UDS/KWP Response Pending (7F xx 78): extender timeout y seguir esperando */
-                if (sf_len >= 3 && rx.data[1] == 0x7F && rx.data[3] == 0x78) {
-                    deadline = now_ms() + (int64_t)timeout_ms + 2000;
+                /* UDS/KWP Response Pending (7F xx 78) o error keep-alive PSA (7F 3E 03) */
+                if (sf_len >= 3 && rx.data[1] == 0x7F &&
+                    (rx.data[3] == 0x78 || (rx.data[2] == 0x3E && rx.data[3] == 0x03))) {
+                    int64_t ext = now_ms() + (int64_t)timeout_ms + 2000;
+                    deadline = (ext < hard_deadline) ? ext : hard_deadline;
                     continue;
                 }
 

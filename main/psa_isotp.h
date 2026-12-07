@@ -12,9 +12,17 @@ extern "C" {
 #define PSA_ISOTP_MAX_PAYLOAD 4095
 
 /**
- * Inicializa el controlador TWAI del ESP32-C3 a 500 kbps.
+ * Inicializa el controlador TWAI del ESP32-C3 a 500 kbps (cola RX de 128 tramas).
  */
 esp_err_t psa_can_init(int tx_gpio, int rx_gpio);
+
+/**
+ * Configura el filtro hardware del controlador TWAI:
+ *   - rx_id > 0 (11 bits): acepta únicamente tramas con ese CAN ID en silicio.
+ *   - rx_id == 0: acepta todas las tramas (TWAI_FILTER_CONFIG_ACCEPT_ALL).
+ * Solo reinstala el driver si el filtro solicitado cambia.
+ */
+esp_err_t psa_can_set_filter(uint32_t rx_id);
 
 /**
  * Recupera el bus TWAI si entró en estado BUS_OFF.
