@@ -38,7 +38,7 @@ static const char *TAG = "PSA_WEB";
 
 /* Wi-Fi AP */
 #define WIFI_AP_SSID "LionCode"
-#define WIFI_AP_PASS ""
+#define WIFI_AP_PASS "Lioncode"
 #define WIFI_AP_CHANNEL 6
 #define WIFI_AP_MAX_CONN 4
 
