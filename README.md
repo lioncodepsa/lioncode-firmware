@@ -43,5 +43,7 @@ Firmware autónomo en **ESP-IDF v5.3.x** para **ESP32-C3-WROOM-02** + transcepto
 3. Conectar el móvil/PC a la Wi-Fi **`LionCode`** y abrir **`http://192.168.4.1`**.
 
 ## Documentación adicional
+- **Web comercial y catálogo interactivo (lista para GitHub Pages `/docs`)**: [docs/index.html](docs/index.html)
+- **Guía del cliente (22 páginas con fotos de pantallas y 38 modelos)**: [LionCode_Guia_Cliente.pdf](LionCode_Guia_Cliente.pdf)
 - **Funcionalidades detalladas por marca y modelo**: [FUNCIONALIDADES_POR_VEHICULO.md](FUNCIONALIDADES_POR_VEHICULO.md)
 - **Hardware v3 (esquemáticos KiCad, BOM JLCPCB SMT, alimentación 12V OBD y relé auto)**: [hardware_v3/README.md](hardware_v3/README.md)
