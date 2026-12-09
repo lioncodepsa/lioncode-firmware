@@ -25,6 +25,14 @@ esp_err_t psa_can_init(int tx_gpio, int rx_gpio);
 esp_err_t psa_can_set_filter(uint32_t rx_id);
 
 /**
+ * Configura direccionamiento extendido ISO-TP (LIN sobre UDS/CAN, ISO 15765-2):
+ *   - ext_addr == 0: direccionamiento normal (sin byte N_TA).
+ *   - ext_addr > 0 (ej. 0x47, 0x44, 0x48): antepone ext_addr en byte 0 de cada trama CAN.
+ */
+void psa_isotp_set_ext_addr(uint8_t ext_addr);
+uint8_t psa_isotp_get_ext_addr(void);
+
+/**
  * Recupera el bus TWAI si entró en estado BUS_OFF.
  */
 void psa_can_check_recover(void);

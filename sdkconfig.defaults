@@ -16,6 +16,9 @@ CONFIG_SPIFFS_OBJ_NAME_LEN=64
 # FreeRTOS / Watchdog
 CONFIG_ESP_TASK_WDT_TIMEOUT_S=15
 
-# Consola USB Serial/JTAG nativo para Hardware v3 (descomentar si usas HW_REV_V3=1 sin CH340):
-# CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+# OTA seguro con rollback automático si un firmware nuevo falla al arrancar
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+
+# Consola USB Serial/JTAG nativo para Hardware v3 (comentar si compilas para HW_REV_V3=0 con CH340):
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
 

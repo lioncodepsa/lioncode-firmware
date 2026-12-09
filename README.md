@@ -2,7 +2,7 @@
 
 # LionCode — Standalone WebServer (53 ECUs)
 
-Firmware autónomo en **ESP-IDF v5.3.x** para **ESP32-C3-WROOM-02** + transceptor CAN **SN65HVD230** que permite diagnosticar y telecodificar vehículos **PSA / Stellantis** directamente desde el navegador del móvil/PC, sin necesidad de ejecutar PyPSADiag en un ordenador.
+Firmware autónomo en **ESP-IDF v5.3.x** para **ESP32-C3-WROOM-02** + transceptor CAN automotriz **TJA1051T/3** (Hardware v3; compatible también con Hardware v2 **SN65HVD230** poniendo `#define HW_REV_V3 0`) que permite diagnosticar y telecodificar vehículos **PSA / Stellantis** directamente desde el navegador del móvil/PC, sin necesidad de ejecutar PyPSADiag en un ordenador.
 
 ## Características
 - **Catálogo completo de PyPSADiag (53 ECUs + tablas DTC e Identificación)** empaquetado en `.json.gz` dentro de la partición SPIFFS (~300 KB en Flash, servido con `Content-Encoding: gzip` sin descomprimir en RAM).
@@ -15,13 +15,17 @@ Firmware autónomo en **ESP-IDF v5.3.x** para **ESP32-C3-WROOM-02** + transcepto
   - Lectura y borrado de **DTCs** con traducción desde las tablas `data/dtc/`.
   - **Consola Raw ISO-TP** para pruebas avanzadas.
 
-## Hardware (ESP32-C3 + SN65HVD230)
+## Hardware v3 (ESP32-C3 + TJA1051T/3 + Relé OBD automático)
 | Señal | GPIO ESP32-C3 | Notas |
 | :--- | :--- | :--- |
-| CAN TX | **18** | Al TX del SN65HVD230 |
-| CAN RX | **19** | Al RX del SN65HVD230 |
-| Velocidad | **500 kbps** | CAN-DIAG PSA |
-| Conmutador OBD DPDT | **3/8** (`AEE2004`/`AEE2010`) · **6/14** (`NEA2020`) | Quitar R120Ω fija en vehículo |
+| CAN TX | **4** | Al `TXD` del `TJA1051T/3` (`VIO = 3,3 V`) |
+| CAN RX | **5** | Al `RXD` del `TJA1051T/3` |
+| Relé OBD (`K1`) | **6** | `0` = pines **6/14** (`NEA2020`, reposo) · `1` = pines **3/8** (`AEE2004`/`AEE2010`) |
+| LED estado (`LED2`) | **7** | LED azul de estado |
+| USB-C nativo (`D-`/`D+`) | **18 / 19** | USB Serial/JTAG para flasheo y consola (sin CH340) |
+| Velocidad CAN | **500 kbps** | CAN-DIAG PSA (`JP1` 120 Ω abierto en vehículo, cerrado solo en banco) |
+
+> *Compatibilidad Hardware v2 (`SN65HVD230` + conmutador manual DPDT):* cambia `#define HW_REV_V3 0` en `main/main.c` (CAN en `GPIO 18/19`) y comenta `CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y` en `sdkconfig.defaults`.
 
 ## Compilación y flasheo (ESP-IDF v5.3.x)
 

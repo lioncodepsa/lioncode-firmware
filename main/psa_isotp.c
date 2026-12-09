@@ -12,6 +12,15 @@ static bool s_can_initialized = false;
 static int s_tx_gpio = -1;
 static int s_rx_gpio = -1;
 static uint32_t s_filter_rx_id = 0; /* 0 = ACCEPT_ALL, >0 = filtro exacto 11-bit */
+static uint8_t s_ext_addr = 0;      /* 0 = ISO-TP normal, >0 = N_TA extendido (LIN) */
+
+void psa_isotp_set_ext_addr(uint8_t ext_addr) {
+    s_ext_addr = ext_addr;
+}
+
+uint8_t psa_isotp_get_ext_addr(void) {
+    return s_ext_addr;
+}
 
 #define PSA_TWAI_RX_QUEUE_LEN 128
 #define PSA_TWAI_TX_QUEUE_LEN 16
@@ -140,7 +149,12 @@ esp_err_t psa_can_send_raw(uint32_t id, const uint8_t *data, uint8_t dlc, uint32
 
 static esp_err_t send_flow_control(uint32_t tx_id) {
     /* FC: CTS (0x30), BS=0 (sin límite de bloques), STmin=0x05 (5 ms) */
-    uint8_t fc[8] = {0x30, 0x00, 0x05, 0x00, 0x00, 0x00, 0x00, 0x00};
+    uint8_t fc[8] = {0};
+    size_t off = (s_ext_addr != 0) ? 1 : 0;
+    if (off) fc[0] = s_ext_addr;
+    fc[off]     = 0x30;
+    fc[off + 1] = 0x00;
+    fc[off + 2] = 0x05;
     return psa_can_send_raw(tx_id, fc, 8, 200);
 }
 
@@ -149,24 +163,31 @@ esp_err_t psa_isotp_send(uint32_t tx_id, uint32_t rx_id, const uint8_t *payload,
         return ESP_ERR_INVALID_ARG;
     }
 
-    /* Single Frame (<= 7 bytes) */
-    if (len <= 7) {
+    const size_t off = (s_ext_addr != 0) ? 1 : 0;
+    const size_t sf_max = 7 - off;
+    const size_t ff_max = 6 - off;
+    const size_t cf_max = 7 - off;
+
+    /* Single Frame (<= 7 bytes normal, <= 6 bytes con N_TA/LIN) */
+    if (len <= sf_max) {
         uint8_t frame[8] = {0};
-        frame[0] = (uint8_t)len;
-        memcpy(&frame[1], payload, len);
+        if (off) frame[0] = s_ext_addr;
+        frame[off] = (uint8_t)len;
+        memcpy(&frame[off + 1], payload, len);
         return psa_can_send_raw(tx_id, frame, 8, timeout_ms);
     }
 
     /* Multi-Frame: First Frame */
     uint8_t ff[8] = {0};
-    ff[0] = (uint8_t)(0x10 | ((len >> 8) & 0x0F));
-    ff[1] = (uint8_t)(len & 0xFF);
-    memcpy(&ff[2], payload, 6);
+    if (off) ff[0] = s_ext_addr;
+    ff[off]     = (uint8_t)(0x10 | ((len >> 8) & 0x0F));
+    ff[off + 1] = (uint8_t)(len & 0xFF);
+    memcpy(&ff[off + 2], payload, ff_max);
 
     esp_err_t err = psa_can_send_raw(tx_id, ff, 8, timeout_ms);
     if (err != ESP_OK) return err;
 
-    size_t offset = 6;
+    size_t offset = ff_max;
     uint8_t seq = 1;
     uint8_t block_size = 0;
     uint8_t st_min_ms = 5;
@@ -182,15 +203,18 @@ esp_err_t psa_isotp_send(uint32_t tx_id, uint32_t rx_id, const uint8_t *payload,
             while (now_ms() < deadline) {
                 twai_message_t rx;
                 if (twai_receive(&rx, pdMS_TO_TICKS(50)) == ESP_OK) {
-                    if (rx.extd || rx.identifier != (rx_id & 0x7FF) || rx.data_length_code < 3) {
+                    if (rx.extd || rx.identifier != (rx_id & 0x7FF) || rx.data_length_code < (uint8_t)(3 + off)) {
                         continue;
                     }
-                    uint8_t pci = rx.data[0] & 0xF0;
+                    if (off && rx.data[0] != s_ext_addr) {
+                        continue;
+                    }
+                    uint8_t pci = rx.data[off] & 0xF0;
                     if (pci == 0x30) {
-                        uint8_t fs = rx.data[0] & 0x0F;
+                        uint8_t fs = rx.data[off] & 0x0F;
                         if (fs == 0x00) { /* CTS */
-                            block_size = rx.data[1];
-                            uint8_t st = rx.data[2];
+                            block_size = rx.data[off + 1];
+                            uint8_t st = rx.data[off + 2];
                             st_min_ms = (st <= 0x7F) ? st : 1;
                             if (st_min_ms < 2) st_min_ms = 2;
                             frames_in_block = 0;
@@ -212,10 +236,11 @@ esp_err_t psa_isotp_send(uint32_t tx_id, uint32_t rx_id, const uint8_t *payload,
 
         /* Consecutive Frame */
         uint8_t cf[8] = {0};
-        cf[0] = (uint8_t)(0x20 | (seq & 0x0F));
+        if (off) cf[0] = s_ext_addr;
+        cf[off] = (uint8_t)(0x20 | (seq & 0x0F));
         size_t chunk = len - offset;
-        if (chunk > 7) chunk = 7;
-        memcpy(&cf[1], payload + offset, chunk);
+        if (chunk > cf_max) chunk = cf_max;
+        memcpy(&cf[off + 1], payload + offset, chunk);
 
         err = psa_can_send_raw(tx_id, cf, 8, timeout_ms);
         if (err != ESP_OK) return err;
@@ -240,6 +265,11 @@ esp_err_t psa_isotp_recv(uint32_t tx_id, uint32_t rx_id, uint8_t *out_buf, size_
     }
     *out_len = 0;
 
+    const size_t off = (s_ext_addr != 0) ? 1 : 0;
+    const size_t sf_max = 7 - off;
+    const size_t ff_max = 6 - off;
+    const size_t cf_max = 7 - off;
+
     int64_t deadline = now_ms() + (int64_t)timeout_ms;
     int64_t hard_deadline = now_ms() + PSA_PENDING_MAX_MS;
     bool assembling = false;
@@ -252,38 +282,41 @@ esp_err_t psa_isotp_recv(uint32_t tx_id, uint32_t rx_id, uint8_t *out_buf, size_
         if (twai_receive(&rx, pdMS_TO_TICKS(50)) != ESP_OK) {
             continue;
         }
-        if (rx.extd || rx.identifier != (rx_id & 0x7FF) || rx.data_length_code < 2) {
+        if (rx.extd || rx.identifier != (rx_id & 0x7FF) || rx.data_length_code < (uint8_t)(2 + off)) {
+            continue;
+        }
+        if (off && rx.data[0] != s_ext_addr) {
             continue;
         }
 
-        uint8_t pci_type = rx.data[0] & 0xF0;
+        uint8_t pci_type = rx.data[off] & 0xF0;
 
         if (!assembling) {
             if (pci_type == 0x00) {
                 /* Single Frame */
-                uint8_t sf_len = rx.data[0] & 0x0F;
-                if (sf_len == 0 || sf_len > 7) continue;
+                uint8_t sf_len = rx.data[off] & 0x0F;
+                if (sf_len == 0 || sf_len > sf_max) continue;
 
                 /* UDS/KWP Response Pending (7F xx 78) o error keep-alive PSA (7F 3E 03) */
-                if (sf_len >= 3 && rx.data[1] == 0x7F &&
-                    (rx.data[3] == 0x78 || (rx.data[2] == 0x3E && rx.data[3] == 0x03))) {
+                if (sf_len >= 3 && rx.data[off + 1] == 0x7F &&
+                    (rx.data[off + 3] == 0x78 || (rx.data[off + 2] == 0x3E && rx.data[off + 3] == 0x03))) {
                     int64_t ext = now_ms() + (int64_t)timeout_ms + 2000;
                     deadline = (ext < hard_deadline) ? ext : hard_deadline;
                     continue;
                 }
 
                 if (sf_len > out_max) return ESP_ERR_NO_MEM;
-                memcpy(out_buf, &rx.data[1], sf_len);
+                memcpy(out_buf, &rx.data[off + 1], sf_len);
                 *out_len = sf_len;
                 return ESP_OK;
             } else if (pci_type == 0x10) {
                 /* First Frame */
-                expected_len = (((size_t)(rx.data[0] & 0x0F)) << 8) | rx.data[1];
+                expected_len = (((size_t)(rx.data[off] & 0x0F)) << 8) | rx.data[off + 1];
                 if (expected_len == 0 || expected_len > out_max) {
                     return ESP_ERR_NO_MEM;
                 }
-                size_t first_copy = expected_len < 6 ? expected_len : 6;
-                memcpy(out_buf, &rx.data[2], first_copy);
+                size_t first_copy = expected_len < ff_max ? expected_len : ff_max;
+                memcpy(out_buf, &rx.data[off + 2], first_copy);
                 received = first_copy;
                 expected_seq = 1;
                 assembling = true;
@@ -294,14 +327,14 @@ esp_err_t psa_isotp_recv(uint32_t tx_id, uint32_t rx_id, uint8_t *out_buf, size_
             }
         } else if (pci_type == 0x20) {
             /* Consecutive Frame */
-            uint8_t seq = rx.data[0] & 0x0F;
+            uint8_t seq = rx.data[off] & 0x0F;
             if (seq != expected_seq) {
                 ESP_LOGW(TAG, "Secuencia ISO-TP inesperada: esperado %u, recibido %u", expected_seq, seq);
                 return ESP_ERR_INVALID_RESPONSE;
             }
             size_t rem = expected_len - received;
-            size_t chunk = rem > 7 ? 7 : rem;
-            memcpy(out_buf + received, &rx.data[1], chunk);
+            size_t chunk = rem > cf_max ? cf_max : rem;
+            memcpy(out_buf + received, &rx.data[off + 1], chunk);
             received += chunk;
             expected_seq = (uint8_t)((expected_seq + 1) & 0x0F);
             deadline = now_ms() + (int64_t)timeout_ms;

@@ -19,6 +19,7 @@ idf_component_register(
         spiffs
         json
         esp_timer
+        app_update
 )
 
 spiffs_create_partition_image(storage ../storage_data FLASH_IN_PROJECT)

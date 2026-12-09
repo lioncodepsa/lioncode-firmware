@@ -65,6 +65,7 @@ def main() -> int:
             "protocol": data.get("protocol", "uds"),
             "tx_id": str(data.get("tx_id", "")),
             "rx_id": str(data.get("rx_id", "")),
+            "lin_id": str(data.get("lin_id", "")),
             "key_type": data.get("key_type", "single"),
             "keys": data.get("keys", ""),
             "coding": str(data.get("coding", True)).lower() == "true",

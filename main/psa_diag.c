@@ -121,15 +121,17 @@ static void keepalive_task(void *arg) {
         if (xSemaphoreTake(s_bus_mutex, pdMS_TO_TICKS(100)) == pdTRUE) {
             if (s_session.connected && !s_ka_paused) {
                 uint8_t ka_frame[8] = {0};
+                size_t off = (s_session.lin_id != 0) ? 1 : 0;
+                if (off) ka_frame[0] = s_session.lin_id;
                 if (s_session.protocol == PSA_PROTO_UDS) {
                     /* TesterPresent sin respuesta (3E 80) */
-                    ka_frame[0] = 0x02;
-                    ka_frame[1] = 0x3E;
-                    ka_frame[2] = 0x80;
+                    ka_frame[off]     = 0x02;
+                    ka_frame[off + 1] = 0x3E;
+                    ka_frame[off + 2] = 0x80;
                 } else {
                     /* KWP2000 TesterPresent (3E) */
-                    ka_frame[0] = 0x01;
-                    ka_frame[1] = 0x3E;
+                    ka_frame[off]     = 0x01;
+                    ka_frame[off + 1] = 0x3E;
                 }
                 psa_can_send_raw(s_session.tx_id, ka_frame, 8, 100);
             }
@@ -159,7 +161,7 @@ static bool is_negative_resp(const uint8_t *resp, size_t len, uint8_t *nrc) {
     return false;
 }
 
-esp_err_t psa_diag_connect(uint32_t tx_id, uint32_t rx_id, psa_protocol_t proto,
+esp_err_t psa_diag_connect(uint32_t tx_id, uint32_t rx_id, uint8_t lin_id, psa_protocol_t proto,
                            char *err_msg, size_t err_msg_len) {
     if (xSemaphoreTake(s_bus_mutex, pdMS_TO_TICKS(3000)) != pdTRUE) {
         set_err(err_msg, err_msg_len, "Bus CAN ocupado");
@@ -167,10 +169,12 @@ esp_err_t psa_diag_connect(uint32_t tx_id, uint32_t rx_id, psa_protocol_t proto,
     }
 
     s_ka_paused = true;
+    psa_isotp_set_ext_addr(lin_id);
 
     /* Activar filtro hardware TWAI para rx_id antes de abrir sesión */
     esp_err_t ferr = psa_can_set_filter(rx_id);
     if (ferr != ESP_OK) {
+        psa_isotp_set_ext_addr(s_session.connected ? s_session.lin_id : 0);
         s_ka_paused = false;
         xSemaphoreGive(s_bus_mutex);
         set_err(err_msg, err_msg_len, "Error configurando filtro hardware CAN");
@@ -195,6 +199,8 @@ esp_err_t psa_diag_connect(uint32_t tx_id, uint32_t rx_id, psa_protocol_t proto,
 
     if (err != ESP_OK) {
         s_session.connected = false;
+        s_session.lin_id = 0;
+        psa_isotp_set_ext_addr(0);
         s_ka_paused = false;
         xSemaphoreGive(s_bus_mutex);
         set_err(err_msg, err_msg_len, "Sin respuesta de la ECU (revisa contacto ON y pines OBD 3/8 o 6/14)");
@@ -207,6 +213,8 @@ esp_err_t psa_diag_connect(uint32_t tx_id, uint32_t rx_id, psa_protocol_t proto,
         snprintf(tmp, sizeof(tmp), "Sesión rechazada por ECU (NRC 0x%02X)", nrc);
         set_err(err_msg, err_msg_len, tmp);
         s_session.connected = false;
+        s_session.lin_id = 0;
+        psa_isotp_set_ext_addr(0);
         s_ka_paused = false;
         xSemaphoreGive(s_bus_mutex);
         return ESP_FAIL;
@@ -217,6 +225,8 @@ esp_err_t psa_diag_connect(uint32_t tx_id, uint32_t rx_id, psa_protocol_t proto,
         snprintf(tmp, sizeof(tmp), "Respuesta inesperada al abrir sesión (0x%02X)", resp_len ? resp[0] : 0);
         set_err(err_msg, err_msg_len, tmp);
         s_session.connected = false;
+        s_session.lin_id = 0;
+        psa_isotp_set_ext_addr(0);
         s_ka_paused = false;
         xSemaphoreGive(s_bus_mutex);
         return ESP_ERR_INVALID_RESPONSE;
@@ -225,6 +235,7 @@ esp_err_t psa_diag_connect(uint32_t tx_id, uint32_t rx_id, psa_protocol_t proto,
     s_session.connected = true;
     s_session.tx_id = tx_id;
     s_session.rx_id = rx_id;
+    s_session.lin_id = lin_id;
     s_session.protocol = proto;
     s_session.unlocked = false;
 
@@ -232,8 +243,8 @@ esp_err_t psa_diag_connect(uint32_t tx_id, uint32_t rx_id, psa_protocol_t proto,
     vTaskDelay(pdMS_TO_TICKS(SESSION_SETTLE_MS));
     s_ka_paused = false;
 
-    ESP_LOGI(TAG, "Conectado a ECU TX=0x%03lX RX=0x%03lX proto=%s",
-             (unsigned long)tx_id, (unsigned long)rx_id, psa_proto_to_str(proto));
+    ESP_LOGI(TAG, "Conectado a ECU TX=0x%03lX RX=0x%03lX LIN=0x%02X proto=%s",
+             (unsigned long)tx_id, (unsigned long)rx_id, (unsigned)lin_id, psa_proto_to_str(proto));
     xSemaphoreGive(s_bus_mutex);
     return ESP_OK;
 }
@@ -257,6 +268,8 @@ esp_err_t psa_diag_disconnect(void) {
     }
     s_session.connected = false;
     s_session.unlocked = false;
+    s_session.lin_id = 0;
+    psa_isotp_set_ext_addr(0);
     (void)psa_can_set_filter(0);
     s_ka_paused = false;
     xSemaphoreGive(s_bus_mutex);
@@ -838,6 +851,7 @@ esp_err_t psa_diag_run_routine(const char *routine_id,
     }
 
     s_ka_paused = true;
+    psa_isotp_set_ext_addr(0);
     bool opened = false;
     esp_err_t result = ESP_FAIL;
 
@@ -1008,7 +1022,8 @@ cleanup:
         }
     }
 
-    /* Restaurar filtro TWAI de la sesión activa (si la había) */
+    /* Restaurar filtro TWAI y N_TA de la sesión activa (si la había) */
+    psa_isotp_set_ext_addr(s_session.connected ? s_session.lin_id : 0);
     (void)psa_can_set_filter(s_session.connected ? s_session.rx_id : 0);
     s_ka_paused = false;
     xSemaphoreGive(s_bus_mutex);
@@ -1087,7 +1102,7 @@ esp_err_t psa_diag_clear_dtc(char *err_msg, size_t err_msg_len) {
     return ESP_OK;
 }
 
-esp_err_t psa_diag_raw_request(uint32_t tx_id, uint32_t rx_id,
+esp_err_t psa_diag_raw_request(uint32_t tx_id, uint32_t rx_id, uint8_t lin_id,
                                const uint8_t *req, size_t req_len,
                                uint8_t *resp, size_t resp_max, size_t *resp_len,
                                char *err_msg, size_t err_msg_len) {
@@ -1097,8 +1112,10 @@ esp_err_t psa_diag_raw_request(uint32_t tx_id, uint32_t rx_id,
     }
 
     s_ka_paused = true;
+    psa_isotp_set_ext_addr(lin_id);
     (void)psa_can_set_filter(rx_id);
     esp_err_t err = psa_isotp_request(tx_id, rx_id, req, req_len, resp, resp_max, resp_len, DIAG_TIMEOUT_MS);
+    psa_isotp_set_ext_addr(s_session.connected ? s_session.lin_id : 0);
     (void)psa_can_set_filter(s_session.connected ? s_session.rx_id : 0);
     s_ka_paused = false;
 
@@ -1107,4 +1124,58 @@ esp_err_t psa_diag_raw_request(uint32_t tx_id, uint32_t rx_id,
         set_err(err_msg, err_msg_len, "Timeout en petición raw ISO-TP");
     }
     return err;
+}
+
+esp_err_t psa_diag_read_obd_basics(psa_obd_basics_t *out, char *err_msg, size_t err_msg_len) {
+    if (!out) return ESP_ERR_INVALID_ARG;
+    memset(out, 0, sizeof(*out));
+
+    if (xSemaphoreTake(s_bus_mutex, pdMS_TO_TICKS(3000)) != pdTRUE) {
+        set_err(err_msg, err_msg_len, "Bus CAN ocupado");
+        return ESP_ERR_TIMEOUT;
+    }
+
+    s_ka_paused = true;
+    psa_isotp_set_ext_addr(0);
+    (void)psa_can_set_filter(0x7E8);
+
+    uint8_t resp[32] = {0};
+    size_t rlen = 0;
+
+    /* 1. Tensión de batería (OBD-II Mode 01 PID 42 -> 41 42 A B, mV = (A<<8)|B) */
+    const uint8_t q_volt[2] = {0x01, 0x42};
+    if (psa_isotp_request(0x7DF, 0x7E8, q_volt, 2, resp, sizeof(resp), &rlen, 700) == ESP_OK &&
+        rlen >= 4 && resp[0] == 0x41 && resp[1] == 0x42) {
+        out->has_voltage = true;
+        out->voltage_mv = (uint16_t)(((uint16_t)resp[2] << 8) | resp[3]);
+    }
+
+    /* 2. RPM motor (OBD-II Mode 01 PID 0C -> 41 0C A B, rpm = ((A<<8)|B)/4) */
+    const uint8_t q_rpm[2] = {0x01, 0x0C};
+    rlen = 0;
+    if (psa_isotp_request(0x7DF, 0x7E8, q_rpm, 2, resp, sizeof(resp), &rlen, 700) == ESP_OK &&
+        rlen >= 4 && resp[0] == 0x41 && resp[1] == 0x0C) {
+        out->has_rpm = true;
+        out->rpm = (uint16_t)((((uint16_t)resp[2] << 8) | resp[3]) / 4U);
+    }
+
+    /* 3. Temperatura refrigerante (OBD-II Mode 01 PID 05 -> 41 05 A, °C = A - 40) */
+    const uint8_t q_temp[2] = {0x01, 0x05};
+    rlen = 0;
+    if (psa_isotp_request(0x7DF, 0x7E8, q_temp, 2, resp, sizeof(resp), &rlen, 700) == ESP_OK &&
+        rlen >= 3 && resp[0] == 0x41 && resp[1] == 0x05) {
+        out->has_coolant = true;
+        out->coolant_c = (int16_t)resp[2] - 40;
+    }
+
+    psa_isotp_set_ext_addr(s_session.connected ? s_session.lin_id : 0);
+    (void)psa_can_set_filter(s_session.connected ? s_session.rx_id : 0);
+    s_ka_paused = false;
+    xSemaphoreGive(s_bus_mutex);
+
+    if (!out->has_voltage && !out->has_rpm && !out->has_coolant) {
+        set_err(err_msg, err_msg_len, "Sin respuesta OBD-II estándar (7DF/7E8 en pines 6/14)");
+        return ESP_ERR_TIMEOUT;
+    }
+    return ESP_OK;
 }

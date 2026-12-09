@@ -10,7 +10,9 @@
 #include "esp_http_server.h"
 #include "esp_log.h"
 #include "esp_netif.h"
+#include "esp_ota_ops.h"
 #include "esp_spiffs.h"
+#include "esp_system.h"
 #include "esp_wifi.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -21,26 +23,34 @@
 
 static const char *TAG = "PSA_WEB";
 
+#define LIONCODE_FW_VERSION "3.1.0"
+
 /* Selección de revisión de hardware:
- *   0 = Placa actual v2 (CH340 + CAN en GPIO18/19 + conmutador manual DPDT)
- *   1 = Placa nueva  v3 (USB-C nativo en GPIO18/19 + TJA1051T/3 en GPIO4/5 + relé OBD en GPIO6) */
-#define HW_REV_V3 0
+ *   0 = Placa v2 (CH340 + SN65HVD230 en GPIO18/19 + conmutador manual DPDT)
+ *   1 = Placa v3 (USB-C nativo en GPIO18/19 + TJA1051T/3 en GPIO4/5 + relé OBD en GPIO6 + LED2 en GPIO7) */
+#define HW_REV_V3 1
 
 #if HW_REV_V3
-#define CAN_TX_GPIO    4
-#define CAN_RX_GPIO    5
-#define OBD_RELAY_GPIO 6  /* 0 = pines 6/14 (NEA2020), 1 = pines 3/8 (AEE2004/AEE2010) */
+#define CAN_TX_GPIO     4
+#define CAN_RX_GPIO     5
+#define OBD_RELAY_GPIO  6  /* 0 = pines 6/14 (NEA2020), 1 = pines 3/8 (AEE2004/AEE2010) */
+#define LED_STATUS_GPIO 7  /* LED2 azul: parpadeo lento = Wi-Fi listo, fijo = ECU conectada, rápido = OTA */
 #else
-#define CAN_TX_GPIO    18
-#define CAN_RX_GPIO    19
-#define OBD_RELAY_GPIO -1
+#define CAN_TX_GPIO     18
+#define CAN_RX_GPIO     19
+#define OBD_RELAY_GPIO  -1
+#define LED_STATUS_GPIO -1
 #endif
 
-/* Wi-Fi AP */
-#define WIFI_AP_SSID "LionCode"
-#define WIFI_AP_PASS "Lioncode"
-#define WIFI_AP_CHANNEL 6
-#define WIFI_AP_MAX_CONN 4
+/* Wi-Fi AP (con WIFI_AP_UNIQUE_SSID=1 genera "LionCode-XXXX" con los últimos 2 bytes de la MAC) */
+#define WIFI_AP_SSID_PREFIX "LionCode"
+#define WIFI_AP_UNIQUE_SSID 1
+#define WIFI_AP_PASS        "Lioncode"
+#define WIFI_AP_CHANNEL     6
+#define WIFI_AP_MAX_CONN    4
+
+static char s_wifi_ssid[33] = WIFI_AP_SSID_PREFIX;
+static volatile bool s_ota_in_progress = false;
 
 /* Archivos web embebidos */
 extern const uint8_t index_html_start[] asm("_binary_index_html_start");
@@ -202,9 +212,17 @@ static esp_err_t h_api_status(httpd_req_t *req) {
     cJSON_AddStringToObject(res, "tx_id", st.connected ? hex_id : "");
     snprintf(hex_id, sizeof(hex_id), "%03lX", (unsigned long)st.rx_id);
     cJSON_AddStringToObject(res, "rx_id", st.connected ? hex_id : "");
+    if (st.connected && st.lin_id != 0) {
+        snprintf(hex_id, sizeof(hex_id), "%02X", (unsigned)st.lin_id);
+        cJSON_AddStringToObject(res, "lin_id", hex_id);
+    } else {
+        cJSON_AddStringToObject(res, "lin_id", "");
+    }
     cJSON_AddStringToObject(res, "protocol", psa_proto_to_str(st.protocol));
     cJSON_AddStringToObject(res, "obd_pins", current_obd_pins_str());
     cJSON_AddNumberToObject(res, "hw_rev", HW_REV_V3 ? 3 : 2);
+    cJSON_AddStringToObject(res, "fw_version", LIONCODE_FW_VERSION);
+    cJSON_AddStringToObject(res, "ssid", s_wifi_ssid);
     return send_json_resp(req, 200, res);
 }
 
@@ -219,12 +237,15 @@ static esp_err_t h_api_connect(httpd_req_t *req) {
 
     const cJSON *j_tx    = cJSON_GetObjectItem(body, "tx_id");
     const cJSON *j_rx    = cJSON_GetObjectItem(body, "rx_id");
+    const cJSON *j_lin   = cJSON_GetObjectItem(body, "lin_id");
     const cJSON *j_proto = cJSON_GetObjectItem(body, "protocol");
     const cJSON *j_pins  = cJSON_GetObjectItem(body, "obd_pins");
     const cJSON *j_ecu   = cJSON_GetObjectItem(body, "ecu_id");
 
     uint32_t tx_id = (j_tx && cJSON_IsString(j_tx)) ? (uint32_t)strtoul(j_tx->valuestring, NULL, 16) : 0;
     uint32_t rx_id = (j_rx && cJSON_IsString(j_rx)) ? (uint32_t)strtoul(j_rx->valuestring, NULL, 16) : 0;
+    uint8_t lin_id = (j_lin && cJSON_IsString(j_lin) && j_lin->valuestring[0])
+                     ? (uint8_t)strtoul(j_lin->valuestring, NULL, 16) : 0;
     psa_protocol_t proto = PSA_PROTO_UDS;
     if (j_proto && cJSON_IsString(j_proto)) {
         psa_proto_from_str(j_proto->valuestring, &proto);
@@ -246,11 +267,11 @@ static esp_err_t h_api_connect(httpd_req_t *req) {
 #if OBD_RELAY_GPIO >= 0
     if (strcmp(pins_mode, "6_14") == 0) {
         set_obd_pins(false);
-        err = psa_diag_connect(tx_id, rx_id, proto, emsg, sizeof(emsg));
+        err = psa_diag_connect(tx_id, rx_id, lin_id, proto, emsg, sizeof(emsg));
         if (err == ESP_OK) s_obd_pins_known = true;
     } else if (strcmp(pins_mode, "3_8") == 0) {
         set_obd_pins(true);
-        err = psa_diag_connect(tx_id, rx_id, proto, emsg, sizeof(emsg));
+        err = psa_diag_connect(tx_id, rx_id, lin_id, proto, emsg, sizeof(emsg));
         if (err == ESP_OK) s_obd_pins_known = true;
     } else {
         /* Modo automático: KWP siempre usa 3/8; en UDS elige bus preferido y hace fallback si hay timeout */
@@ -263,12 +284,12 @@ static esp_err_t h_api_connect(httpd_req_t *req) {
             }
         }
         set_obd_pins(try_3_8_first);
-        err = psa_diag_connect(tx_id, rx_id, proto, emsg, sizeof(emsg));
+        err = psa_diag_connect(tx_id, rx_id, lin_id, proto, emsg, sizeof(emsg));
         if (err == ESP_ERR_TIMEOUT && proto == PSA_PROTO_UDS) {
             ESP_LOGI(TAG, "Auto-OBD: sin respuesta en %s, probando %s...",
                      try_3_8_first ? "3/8" : "6/14", try_3_8_first ? "6/14" : "3/8");
             set_obd_pins(!try_3_8_first);
-            err = psa_diag_connect(tx_id, rx_id, proto, emsg, sizeof(emsg));
+            err = psa_diag_connect(tx_id, rx_id, lin_id, proto, emsg, sizeof(emsg));
         }
         if (err == ESP_OK) s_obd_pins_known = true;
     }
@@ -277,7 +298,7 @@ static esp_err_t h_api_connect(httpd_req_t *req) {
     (void)ecu_id;
     (void)set_obd_pins;
     (void)is_nea2020_ecu;
-    err = psa_diag_connect(tx_id, rx_id, proto, emsg, sizeof(emsg));
+    err = psa_diag_connect(tx_id, rx_id, lin_id, proto, emsg, sizeof(emsg));
 #endif
 
     cJSON *res = cJSON_CreateObject();
@@ -544,11 +565,13 @@ static esp_err_t h_api_raw(httpd_req_t *req) {
     psa_session_status_t st = psa_diag_get_status();
     const cJSON *j_tx   = cJSON_GetObjectItem(body, "tx_id");
     const cJSON *j_rx   = cJSON_GetObjectItem(body, "rx_id");
+    const cJSON *j_lin  = cJSON_GetObjectItem(body, "lin_id");
     const cJSON *j_hex  = cJSON_GetObjectItem(body, "hex");
     const cJSON *j_pins = cJSON_GetObjectItem(body, "obd_pins");
 
     uint32_t tx_id = (j_tx && cJSON_IsString(j_tx) && j_tx->valuestring[0]) ? (uint32_t)strtoul(j_tx->valuestring, NULL, 16) : st.tx_id;
     uint32_t rx_id = (j_rx && cJSON_IsString(j_rx) && j_rx->valuestring[0]) ? (uint32_t)strtoul(j_rx->valuestring, NULL, 16) : st.rx_id;
+    uint8_t lin_id = (j_lin && cJSON_IsString(j_lin) && j_lin->valuestring[0]) ? (uint8_t)strtoul(j_lin->valuestring, NULL, 16) : st.lin_id;
 
 #if OBD_RELAY_GPIO >= 0
     if (j_pins && cJSON_IsString(j_pins)) {
@@ -589,7 +612,7 @@ static esp_err_t h_api_raw(httpd_req_t *req) {
 
     size_t resp_len = 0;
     char emsg[128] = {0};
-    esp_err_t err = psa_diag_raw_request(tx_id, rx_id, req_buf, (size_t)rlen,
+    esp_err_t err = psa_diag_raw_request(tx_id, rx_id, lin_id, req_buf, (size_t)rlen,
                                          resp, PSA_ISOTP_MAX_PAYLOAD, &resp_len, emsg, sizeof(emsg));
     free(req_buf);
 
@@ -608,6 +631,171 @@ static esp_err_t h_api_raw(httpd_req_t *req) {
     free(resp);
     return send_json_resp(req, 200, res);
 }
+
+static esp_err_t h_api_obd_basics(httpd_req_t *req) {
+    /* OBD-II estándar (7DF/7E8) vive siempre en pines 6/14; restauramos el relé al terminar */
+#if OBD_RELAY_GPIO >= 0
+    int prev_relay = s_obd_relay_level;
+    if (prev_relay != 0) {
+        set_obd_pins(false);
+    }
+#endif
+    psa_obd_basics_t obd;
+    char emsg[128] = {0};
+    esp_err_t err = psa_diag_read_obd_basics(&obd, emsg, sizeof(emsg));
+#if OBD_RELAY_GPIO >= 0
+    if (prev_relay != 0) {
+        set_obd_pins(true);
+    }
+#endif
+    cJSON *res = cJSON_CreateObject();
+    cJSON_AddBoolToObject(res, "ok", err == ESP_OK);
+    if (err == ESP_OK) {
+        if (obd.has_voltage) {
+            cJSON_AddNumberToObject(res, "voltage_mv", obd.voltage_mv);
+            cJSON_AddNumberToObject(res, "voltage_v", ((double)obd.voltage_mv) / 1000.0);
+        }
+        if (obd.has_rpm) {
+            cJSON_AddNumberToObject(res, "rpm", obd.rpm);
+        }
+        if (obd.has_coolant) {
+            cJSON_AddNumberToObject(res, "coolant_c", obd.coolant_c);
+        }
+    } else {
+        cJSON_AddStringToObject(res, "error", emsg);
+    }
+    return send_json_resp(req, 200, res);
+}
+
+static void ota_reboot_task(void *arg) {
+    (void)arg;
+    vTaskDelay(pdMS_TO_TICKS(700));
+    esp_restart();
+}
+
+static esp_err_t h_api_ota(httpd_req_t *req) {
+    if (req->content_len <= 0 || req->content_len > 0x190000) {
+        cJSON *err = cJSON_CreateObject();
+        cJSON_AddBoolToObject(err, "ok", false);
+        cJSON_AddStringToObject(err, "error", "Tamaño de firmware inválido (máx. 1,56 MB)");
+        return send_json_resp(req, 400, err);
+    }
+
+    const esp_partition_t *update_part = esp_ota_get_next_update_partition(NULL);
+    if (!update_part) {
+        cJSON *err = cJSON_CreateObject();
+        cJSON_AddBoolToObject(err, "ok", false);
+        cJSON_AddStringToObject(err, "error", "Sin partición OTA disponible (verifica tabla de particiones)");
+        return send_json_resp(req, 500, err);
+    }
+
+    psa_diag_disconnect();
+    s_ota_in_progress = true;
+
+    esp_ota_handle_t ota_handle = 0;
+    esp_err_t err = esp_ota_begin(update_part, (size_t)req->content_len, &ota_handle);
+    if (err != ESP_OK) {
+        s_ota_in_progress = false;
+        cJSON *j = cJSON_CreateObject();
+        cJSON_AddBoolToObject(j, "ok", false);
+        cJSON_AddStringToObject(j, "error", "Error iniciando OTA en Flash");
+        return send_json_resp(req, 500, j);
+    }
+
+    uint8_t *buf = malloc(4096);
+    if (!buf) {
+        esp_ota_abort(ota_handle);
+        s_ota_in_progress = false;
+        cJSON *j = cJSON_CreateObject();
+        cJSON_AddBoolToObject(j, "ok", false);
+        cJSON_AddStringToObject(j, "error", "Sin memoria para buffer OTA");
+        return send_json_resp(req, 500, j);
+    }
+
+    size_t remaining = (size_t)req->content_len;
+    bool first_chunk = true;
+    while (remaining > 0) {
+        size_t to_read = remaining > 4096 ? 4096 : remaining;
+        int r = httpd_req_recv(req, (char *)buf, to_read);
+        if (r <= 0) {
+            if (r == HTTPD_SOCK_ERR_TIMEOUT) continue;
+            err = ESP_FAIL;
+            break;
+        }
+        if (first_chunk) {
+            first_chunk = false;
+            if (buf[0] != 0xE9) { /* Magic byte imagen ESP-IDF */
+                err = ESP_ERR_INVALID_ARG;
+                break;
+            }
+        }
+        err = esp_ota_write(ota_handle, buf, (size_t)r);
+        if (err != ESP_OK) break;
+        remaining -= (size_t)r;
+    }
+    free(buf);
+
+    if (err != ESP_OK) {
+        esp_ota_abort(ota_handle);
+        s_ota_in_progress = false;
+        cJSON *j = cJSON_CreateObject();
+        cJSON_AddBoolToObject(j, "ok", false);
+        cJSON_AddStringToObject(j, "error", err == ESP_ERR_INVALID_ARG
+            ? "Archivo inválido (debe ser un firmware .bin de ESP32-C3)"
+            : "Error recibiendo o grabando firmware OTA");
+        return send_json_resp(req, 400, j);
+    }
+
+    err = esp_ota_end(ota_handle);
+    if (err != ESP_OK) {
+        s_ota_in_progress = false;
+        cJSON *j = cJSON_CreateObject();
+        cJSON_AddBoolToObject(j, "ok", false);
+        cJSON_AddStringToObject(j, "error", "Validación de imagen OTA fallida");
+        return send_json_resp(req, 400, j);
+    }
+
+    err = esp_ota_set_boot_partition(update_part);
+    if (err != ESP_OK) {
+        s_ota_in_progress = false;
+        cJSON *j = cJSON_CreateObject();
+        cJSON_AddBoolToObject(j, "ok", false);
+        cJSON_AddStringToObject(j, "error", "No se pudo activar la nueva partición OTA");
+        return send_json_resp(req, 500, j);
+    }
+
+    ESP_LOGI(TAG, "OTA completado en partición '%s'. Reiniciando...", update_part->label);
+    cJSON *res = cJSON_CreateObject();
+    cJSON_AddBoolToObject(res, "ok", true);
+    cJSON_AddStringToObject(res, "partition", update_part->label);
+    cJSON_AddStringToObject(res, "message", "Firmware actualizado correctamente. Reiniciando LionCode...");
+    esp_err_t s_err = send_json_resp(req, 200, res);
+    xTaskCreate(ota_reboot_task, "ota_rst", 2048, NULL, 5, NULL);
+    return s_err;
+}
+
+#if LED_STATUS_GPIO >= 0
+static void led_status_task(void *arg) {
+    (void)arg;
+    bool state = false;
+    for (;;) {
+        if (s_ota_in_progress) {
+            state = !state;
+            gpio_set_level((gpio_num_t)LED_STATUS_GPIO, state ? 1 : 0);
+            vTaskDelay(pdMS_TO_TICKS(100));
+        } else if (psa_diag_get_status().connected) {
+            gpio_set_level((gpio_num_t)LED_STATUS_GPIO, 1);
+            vTaskDelay(pdMS_TO_TICKS(250));
+        } else {
+            /* Latido suave indicando Wi-Fi AP activo y listo */
+            gpio_set_level((gpio_num_t)LED_STATUS_GPIO, 1);
+            vTaskDelay(pdMS_TO_TICKS(150));
+            gpio_set_level((gpio_num_t)LED_STATUS_GPIO, 0);
+            vTaskDelay(pdMS_TO_TICKS(1850));
+        }
+    }
+}
+#endif
 
 /* ---------- Inicialización Wi-Fi, SPIFFS y HTTP ---------- */
 
@@ -636,9 +824,19 @@ static void init_wifi_ap(void) {
     wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
     ESP_ERROR_CHECK(esp_wifi_init(&cfg));
 
+#if WIFI_AP_UNIQUE_SSID
+    uint8_t mac[6] = {0};
+    if (esp_wifi_get_mac(WIFI_IF_AP, mac) == ESP_OK) {
+        snprintf(s_wifi_ssid, sizeof(s_wifi_ssid), "%s-%02X%02X",
+                 WIFI_AP_SSID_PREFIX, mac[4], mac[5]);
+    }
+#else
+    snprintf(s_wifi_ssid, sizeof(s_wifi_ssid), "%s", WIFI_AP_SSID_PREFIX);
+#endif
+
     wifi_config_t wifi_cfg = {0};
-    snprintf((char *)wifi_cfg.ap.ssid, sizeof(wifi_cfg.ap.ssid), "%s", WIFI_AP_SSID);
-    wifi_cfg.ap.ssid_len = strlen(WIFI_AP_SSID);
+    snprintf((char *)wifi_cfg.ap.ssid, sizeof(wifi_cfg.ap.ssid), "%s", s_wifi_ssid);
+    wifi_cfg.ap.ssid_len = strlen(s_wifi_ssid);
     wifi_cfg.ap.channel = WIFI_AP_CHANNEL;
     wifi_cfg.ap.max_connection = WIFI_AP_MAX_CONN;
     wifi_cfg.ap.authmode = strlen(WIFI_AP_PASS) ? WIFI_AUTH_WPA2_PSK : WIFI_AUTH_OPEN;
@@ -649,7 +847,7 @@ static void init_wifi_ap(void) {
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_AP));
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_AP, &wifi_cfg));
     ESP_ERROR_CHECK(esp_wifi_start());
-    ESP_LOGI(TAG, "Wi-Fi AP iniciado: SSID='%s' IP=192.168.4.1", WIFI_AP_SSID);
+    ESP_LOGI(TAG, "Wi-Fi AP iniciado: SSID='%s' IP=192.168.4.1", s_wifi_ssid);
 }
 
 static void start_webserver(void) {
@@ -680,6 +878,8 @@ static void start_webserver(void) {
         { .uri = "/api/read_dtc",     .method = HTTP_POST, .handler = h_api_read_dtc },
         { .uri = "/api/clear_dtc",    .method = HTTP_POST, .handler = h_api_clear_dtc },
         { .uri = "/api/raw",          .method = HTTP_POST, .handler = h_api_raw },
+        { .uri = "/api/obd_basics",   .method = HTTP_POST, .handler = h_api_obd_basics },
+        { .uri = "/api/ota",          .method = HTTP_POST, .handler = h_api_ota },
         { .uri = "/e/*",              .method = HTTP_GET,  .handler = h_spiffs_file },
         { .uri = "/d/*",              .method = HTTP_GET,  .handler = h_spiffs_file },
     };
@@ -703,8 +903,18 @@ void app_main(void) {
     gpio_set_direction((gpio_num_t)OBD_RELAY_GPIO, GPIO_MODE_OUTPUT);
     gpio_set_level((gpio_num_t)OBD_RELAY_GPIO, 0); /* Reposo: pines 6/14 */
 #endif
+#if LED_STATUS_GPIO >= 0
+    gpio_reset_pin((gpio_num_t)LED_STATUS_GPIO);
+    gpio_set_direction((gpio_num_t)LED_STATUS_GPIO, GPIO_MODE_OUTPUT);
+    gpio_set_level((gpio_num_t)LED_STATUS_GPIO, 0);
+#endif
     ESP_ERROR_CHECK(psa_can_init(CAN_TX_GPIO, CAN_RX_GPIO));
     ESP_ERROR_CHECK(psa_diag_init());
     init_wifi_ap();
     start_webserver();
+#if LED_STATUS_GPIO >= 0
+    xTaskCreate(led_status_task, "led_st", 1536, NULL, 3, NULL);
+#endif
+    /* Si venimos de una actualización OTA, confirmar arranque válido para cancelar rollback */
+    (void)esp_ota_mark_app_valid_cancel_rollback();
 }

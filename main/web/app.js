@@ -22,7 +22,7 @@
       qaEcoTitle: "Salir de Modo Eco",
       qaEcoSub: "Desactiva el ahorro de energía en BSI2010 sin perder la sesión.",
       qaMaintTitle: "Mantenimiento guiado",
-      qaMaintSub: "Batería 12 V, SCR / AdBlue, Stop & Start y emparejar radio.",
+      qaMaintSub: "CarPlay, cámara, batería 12 V, SCR / AdBlue, Stop & Start y emparejar pantalla/radio.",
       qaEcusTitle: "Centralitas y telecodificado",
       qaEcusSub: "Cámara trasera, CarPlay, sensores, cuadro, dirección y más.",
       scanResultsTitle: "Resultado del escaneo rápido",
@@ -59,7 +59,7 @@
       pinsAuto: "Auto (3/8 ↔ 6/14)",
       openInWorkspace: "Abrir esta centralita",
       restoreBackup: "Cargar Backup JSON",
-      linNote: "Nota: Las 3 unidades marcadas como [LIN] (EMF_DGT_UDS_GP, BECB_GEN4, VCI) requieren direccionamiento LIN y no responden por CAN directo.",
+      linNote: "Nota: Las 3 unidades [LIN] (EMF_DGT_UDS_GP, BECB_GEN4, VCI) usan direccionamiento extendido ISO-TP (lin_id) soportado por LionCode.",
       tabRaw: "Consola Raw ISO-TP",
       rawTx: "TX ID (hex)",
       rawRx: "RX ID (hex)",
@@ -109,6 +109,28 @@
       timerDone: "Espera completada. Ya puedes dar el contacto y arrancar.",
       backupLoaded: "Backup cargado ({n} zona(s) listas para revisar y restaurar).",
       backupInvalid: "Archivo de backup no válido.",
+      ecuNoCoding: "Esta centralita es de solo lectura (telecodificación no soportada).",
+      ecuUnknownKey: "Clave Seed-Key no disponible para esta centralita (solo lectura / DTCs).",
+      invalidZoneCode: "Referencia no leíble por CAN",
+      checkBatteryObd: "Batería / OBD",
+      downloadBackupCsv: "Exportar CSV",
+      rawLin: "LIN ID (opc.)",
+      otaTitle: "Actualización de firmware (OTA Wi-Fi)",
+      otaDesc: "Actualiza el firmware de LionCode (.bin) por Wi-Fi sin abrir la caja. No desconectes la alimentación durante el proceso.",
+      otaUploadBtn: "Instalar firmware (.bin)",
+      otaPickFile: "Selecciona primero un archivo de firmware (.bin).",
+      otaConfirm: "¿Instalar este firmware por Wi-Fi? El dispositivo se reiniciará al terminar.",
+      otaUploading: "Subiendo firmware...",
+      otaDone: "Firmware instalado. Reiniciando LionCode...",
+      csvNeedEcu: "Para importar un CSV de PyPSADiag, abre primero la centralita destino (ej. BSI2010, NAC, IVI).",
+      lowBatteryWarn: "⚠️ Batería baja ({v} V): usa mantenedor o carga antes de telecodificar.",
+      engineRunningWarn: "⚠️ Motor en marcha ({rpm} rpm): apágalo y deja solo el contacto ON.",
+      mCarplayTitle: "Activar Apple CarPlay y Android Auto",
+      mCarplayDesc: "Asistente guiado para pantallas táctiles NAC, RCC e IVI (con copia de seguridad previa y reinicio de pantalla).",
+      mCamTitle: "Activar cámara de marcha atrás",
+      mCamDesc: "Habilita la entrada de cámara trasera en pantallas NAC, RCC o IVI (si la cámara está instalada).",
+      mScreenVinTitle: "Casar pantalla táctil de desguace (NAC / RCC / IVI)",
+      mScreenVinDesc: "Escribe el VIN de tu coche en una pantalla NAC, RCC o IVI de sustitución y reinicia la unidad.",
       // Categorías humanas
       catBody: "Carrocería y Confort",
       catMedia: "Multimedia y Audio",
@@ -163,7 +185,7 @@
       qaEcoTitle: "Exit Eco Mode",
       qaEcoSub: "Exits energy economy mode on BSI2010 without losing your session.",
       qaMaintTitle: "Guided Maintenance",
-      qaMaintSub: "12 V battery, SCR / AdBlue, Stop & Start, and radio VIN pairing.",
+      qaMaintSub: "CarPlay, camera, 12 V battery, SCR / AdBlue, Stop & Start, and screen/radio pairing.",
       qaEcusTitle: "Modules & Telecoding",
       qaEcusSub: "Rear camera, CarPlay, parking sensors, cluster, steering & more.",
       scanResultsTitle: "Quick Scan Results",
@@ -200,7 +222,7 @@
       pinsAuto: "Auto (3/8 ↔ 6/14)",
       openInWorkspace: "Open this module",
       restoreBackup: "Load Backup JSON",
-      linNote: "Note: The 3 modules tagged [LIN] (EMF_DGT_UDS_GP, BECB_GEN4, VCI) require LIN addressing and do not reply over direct CAN.",
+      linNote: "Note: The 3 [LIN] modules (EMF_DGT_UDS_GP, BECB_GEN4, VCI) use ISO-TP extended addressing (lin_id), supported by LionCode.",
       tabRaw: "Raw ISO-TP Console",
       rawTx: "TX ID (hex)",
       rawRx: "RX ID (hex)",
@@ -250,6 +272,28 @@
       timerDone: "Wait complete. You may turn ignition ON and start the engine.",
       backupLoaded: "Backup loaded ({n} zone(s) ready to review and restore).",
       backupInvalid: "Invalid backup file.",
+      ecuNoCoding: "This module is read-only (telecoding not supported).",
+      ecuUnknownKey: "Seed-Key not available for this module (read-only / DTCs).",
+      invalidZoneCode: "Non-readable CAN reference",
+      checkBatteryObd: "Battery / OBD",
+      downloadBackupCsv: "Export CSV",
+      rawLin: "LIN ID (opt.)",
+      otaTitle: "Firmware Update (Wi-Fi OTA)",
+      otaDesc: "Update LionCode firmware (.bin) over Wi-Fi without opening the case. Do not disconnect power during update.",
+      otaUploadBtn: "Install firmware (.bin)",
+      otaPickFile: "Select a firmware (.bin) file first.",
+      otaConfirm: "Install this firmware over Wi-Fi? LionCode will reboot automatically.",
+      otaUploading: "Uploading firmware...",
+      otaDone: "Firmware installed. Rebooting LionCode...",
+      csvNeedEcu: "To import a PyPSADiag CSV, open the target module first (e.g. BSI2010, NAC, IVI).",
+      lowBatteryWarn: "⚠️ Low battery ({v} V): connect a charger before telecoding.",
+      engineRunningWarn: "⚠️ Engine running ({rpm} rpm): stop engine and leave ignition ON.",
+      mCarplayTitle: "Enable Apple CarPlay & Android Auto",
+      mCarplayDesc: "Guided wizard for NAC, RCC, and IVI touchscreens (with automatic backup and module reboot).",
+      mCamTitle: "Enable Rear View Camera",
+      mCamDesc: "Enables the reversing camera input on NAC, RCC, or IVI screens (if physically installed).",
+      mScreenVinTitle: "Pair Used Touchscreen VIN (NAC / RCC / IVI)",
+      mScreenVinDesc: "Writes your vehicle's VIN into a replacement NAC, RCC, or IVI screen and reboots it.",
       catBody: "Body & Comfort",
       catMedia: "Multimedia & Audio",
       catCluster: "Instrument Cluster & Displays",
@@ -301,7 +345,7 @@
       qaEcoTitle: "Sortir du mode Éco",
       qaEcoSub: "Quitte le mode économie d'énergie sur BSI2010.",
       qaMaintTitle: "Entretien guidé",
-      qaMaintSub: "Batterie 12 V, SCR / AdBlue, Stop & Start et appairage autoradio.",
+      qaMaintSub: "CarPlay, caméra, batterie 12 V, SCR / AdBlue, Stop & Start et appairage écran/autoradio.",
       qaEcusTitle: "Calculateurs et télécodage",
       qaEcusSub: "Caméra de recul, CarPlay, radars, combiné, direction assistée...",
       scanResultsTitle: "Résultat du scan rapide",
@@ -338,7 +382,7 @@
       pinsAuto: "Auto (3/8 ↔ 6/14)",
       openInWorkspace: "Ouvrir ce calculateur",
       restoreBackup: "Charger sauvegarde JSON",
-      linNote: "Note : Les 3 modules [LIN] (EMF_DGT_UDS_GP, BECB_GEN4, VCI) nécessitent un adressage LIN.",
+      linNote: "Note : Les 3 modules [LIN] (EMF_DGT_UDS_GP, BECB_GEN4, VCI) utilisent l'adressage ISO-TP étendu (lin_id), pris en charge par LionCode.",
       tabRaw: "Console Raw ISO-TP",
       rawTx: "ID TX (hex)",
       rawRx: "ID RX (hex)",
@@ -388,6 +432,28 @@
       timerDone: "Attente terminée. Vous pouvez remettre le contact.",
       backupLoaded: "Sauvegarde chargée ({n} zone(s) prêtes à restaurer).",
       backupInvalid: "Fichier de sauvegarde invalide.",
+      ecuNoCoding: "Ce calculateur est en lecture seule (télécodage non supporté).",
+      ecuUnknownKey: "Clé Seed-Key indisponible pour ce calculateur (lecture seule / DTC).",
+      invalidZoneCode: "Référence non lisible par CAN",
+      checkBatteryObd: "Batterie / OBD",
+      downloadBackupCsv: "Exporter CSV",
+      rawLin: "ID LIN (opt.)",
+      otaTitle: "Mise à jour firmware (OTA Wi-Fi)",
+      otaDesc: "Mettez à jour LionCode (.bin) par Wi-Fi sans ouvrir le boîtier. Ne coupez pas l'alimentation.",
+      otaUploadBtn: "Installer firmware (.bin)",
+      otaPickFile: "Sélectionnez d'abord un fichier .bin.",
+      otaConfirm: "Installer ce firmware par Wi-Fi ? LionCode redémarrera automatiquement.",
+      otaUploading: "Envoi du firmware...",
+      otaDone: "Firmware installé. Redémarrage de LionCode...",
+      csvNeedEcu: "Pour importer un CSV PyPSADiag, ouvrez d'abord le calculateur cible (ex. BSI2010, NAC, IVI).",
+      lowBatteryWarn: "⚠️ Batterie faible ({v} V) : branchez un chargeur avant de télécoder.",
+      engineRunningWarn: "⚠️ Moteur tournant ({rpm} tr/min) : coupez le moteur et laissez le contact ON.",
+      mCarplayTitle: "Activer Apple CarPlay et Android Auto",
+      mCarplayDesc: "Assistant guidé pour écrans NAC, RCC et IVI (sauvegarde automatique et redémarrage).",
+      mCamTitle: "Activer la caméra de recul",
+      mCamDesc: "Active l'entrée caméra de recul sur écrans NAC, RCC ou IVI (si la caméra est installée).",
+      mScreenVinTitle: "Appairer un écran d'occasion (NAC / RCC / IVI)",
+      mScreenVinDesc: "Écrit le VIN de votre véhicule dans un écran NAC, RCC ou IVI de remplacement.",
       catBody: "Carrosserie et Confort",
       catMedia: "Multimédia et Audio",
       catCluster: "Combiné et Écrans",
@@ -439,7 +505,7 @@
       qaEcoTitle: "Eco-Modus beenden",
       qaEcoSub: "Beendet den Energiesparmodus im BSI2010.",
       qaMaintTitle: "Geführte Wartung",
-      qaMaintSub: "12-V-Batterie, SCR / AdBlue, Stop & Start und Radio-VIN.",
+      qaMaintSub: "CarPlay, Kamera, 12-V-Batterie, SCR / AdBlue, Stop & Start und Display-/Radio-VIN.",
       qaEcusTitle: "Steuergeräte & Codierung",
       qaEcusSub: "Rückfahrkamera, CarPlay, Parksensoren, Tacho, Lenkung u.v.m.",
       scanResultsTitle: "Ergebnis Schnellscan",
@@ -476,7 +542,7 @@
       pinsAuto: "Auto (3/8 ↔ 6/14)",
       openInWorkspace: "Steuergerät öffnen",
       restoreBackup: "Backup JSON laden",
-      linNote: "Hinweis: Die 3 [LIN]-Module (EMF_DGT_UDS_GP, BECB_GEN4, VCI) erfordern LIN-Adressierung.",
+      linNote: "Hinweis: Die 3 [LIN]-Module (EMF_DGT_UDS_GP, BECB_GEN4, VCI) nutzen erweitertes ISO-TP (lin_id), von LionCode unterstützt.",
       tabRaw: "Raw ISO-TP Konsole",
       rawTx: "TX ID (hex)",
       rawRx: "RX ID (hex)",
@@ -526,6 +592,28 @@
       timerDone: "Wartezeit beendet. Zündung kann wieder eingeschaltet werden.",
       backupLoaded: "Backup geladen ({n} Zone(n) bereit zur Wiederherstellung).",
       backupInvalid: "Ungültige Backup-Datei.",
+      ecuNoCoding: "Dieses Steuergerät ist schreibgeschützt (Codierung nicht unterstützt).",
+      ecuUnknownKey: "Seed-Key für dieses Steuergerät nicht verfügbar (nur Lesen / DTC).",
+      invalidZoneCode: "Nicht über CAN lesbare Referenz",
+      checkBatteryObd: "Batterie / OBD",
+      downloadBackupCsv: "CSV exportieren",
+      rawLin: "LIN ID (opt.)",
+      otaTitle: "Firmware-Update (WLAN OTA)",
+      otaDesc: "Aktualisieren Sie LionCode (.bin) per WLAN ohne Öffnen des Gehäuses. Stromversorgung nicht trennen.",
+      otaUploadBtn: "Firmware (.bin) installieren",
+      otaPickFile: "Bitte zuerst eine .bin-Datei auswählen.",
+      otaConfirm: "Diese Firmware per WLAN installieren? LionCode startet danach neu.",
+      otaUploading: "Lade Firmware hoch...",
+      otaDone: "Firmware installiert. LionCode startet neu...",
+      csvNeedEcu: "Zum Import einer PyPSADiag-CSV zuerst das Ziel-Steuergerät öffnen (z. B. BSI2010, NAC, IVI).",
+      lowBatteryWarn: "⚠️ Batteriespannung niedrig ({v} V): vor dem Codieren Ladegerät anschließen.",
+      engineRunningWarn: "⚠️ Motor läuft ({rpm} U/min): Motor abstellen, Zündung EIN lassen.",
+      mCarplayTitle: "Apple CarPlay & Android Auto aktivieren",
+      mCarplayDesc: "Geführter Assistent für NAC-, RCC- und IVI-Displays (inkl. Backup & Neustart).",
+      mCamTitle: "Rückfahrkamera aktivieren",
+      mCamDesc: "Aktiviert die Rückfahrkamera auf NAC-, RCC- oder IVI-Displays (bei verbauter Kamera).",
+      mScreenVinTitle: "Gebrauchtes Display anlernen (NAC / RCC / IVI)",
+      mScreenVinDesc: "Schreibt Ihre FIN in ein gebrauchtes NAC-, RCC- oder IVI-Display und startet es neu.",
       catBody: "Karosserie & Komfort",
       catMedia: "Multimedia & Audio",
       catCluster: "Kombiinstrument & Displays",
@@ -570,6 +658,8 @@
     SDCM:              { cat: "catBody", es: "Módulo de climatización / asientos", en: "Climate / Seat Module", fr: "Module climatisation / sièges", de: "Klima- / Sitzmodul", kw: "clima asientos" },
     COM2008P:          { cat: "catBody", es: "Mandos bajo volante (COM2008)", en: "Steering Column Switches", fr: "Commandes sous volant", de: "Lenkstockschalter", kw: "volante mandos intermitentes" },
     BECB_GEN2:         { cat: "catBody", es: "Sensor estado de batería (AEE2004)", en: "Battery Charge Sensor (AEE2004)", fr: "Boîtier état charge batterie", de: "Batteriesensor", kw: "bateria becb" },
+    BECB_GEN4:         { cat: "catBody", es: "Sensor estado de batería Gen 4 [LIN]", en: "Battery Charge Sensor Gen 4 [LIN]", fr: "Boîtier état charge batterie Gen 4 [LIN]", de: "Batteriesensor Gen 4 [LIN]", kw: "bateria becb lin" },
+    VCI:               { cat: "catBody", es: "Interfaz LIN / Carga inteligente (VCI) [LIN]", en: "LIN Control Interface (VCI) [LIN]", fr: "Interface LIN (VCI) [LIN]", de: "LIN-Schnittstelle (VCI) [LIN]", kw: "vci lin carroceria" },
     // Multimedia y Audio
     NAC:               { cat: "catMedia", es: "Navegador táctil NAC", en: "NAC Touchscreen Navigation", fr: "Navigation tactile NAC", de: "NAC Navigationssystem", kw: "carplay android auto camara pantalla radio nac" },
     RCC:               { cat: "catMedia", es: "Pantalla táctil RCC (sin GPS)", en: "RCC Touchscreen (No GPS)", fr: "Écran tactile RCC", de: "RCC Touchscreen", kw: "carplay android auto camara radio rcc" },
@@ -592,6 +682,7 @@
     EMF_C_SC_T8_9800853380_00:     { cat: "catCluster", es: "Pantalla multifunción C (AEE2004)", en: "Type-C Display (AEE2004)", fr: "Écran multifonction C", de: "Multifunktionsdisplay C", kw: "pantalla 207 308 c4" },
     EMF_A_T6_17_0A_9664222280:     { cat: "catCluster", es: "Pantalla multifunción A (307 / 207)", en: "Type-A Display (307 / 207)", fr: "Écran multifonction A", de: "Multifunktionsdisplay A", kw: "pantalla 307 207" },
     EMF_DGT_LVDS_BD:               { cat: "catCluster", es: "Pantalla táctil LVDS", en: "LVDS Touchscreen Display", fr: "Écran tactile LVDS", de: "LVDS-Display", kw: "pantalla lvds" },
+    EMF_DGT_UDS_GP:                { cat: "catCluster", es: "Pantalla multifunción LIN (DGT7CFF) [LIN]", en: "LIN Display (DGT7CFF) [LIN]", fr: "Écran multifonction LIN [LIN]", de: "LIN-Display (DGT7CFF) [LIN]", kw: "pantalla dgt7cff lin" },
     // Motor / Inyección
     INJ_UDS:                     { cat: "catEngine", es: "Motor / Inyección (UDS)", en: "Engine / Injection (UDS)", fr: "Calculateur Moteur (UDS)", de: "Motorsteuergerät (UDS)", kw: "motor inyeccion adblue fap" },
     INJ_UDS_UNI:                 { cat: "catEngine", es: "Motor / Inyección Universal", en: "Engine ECU Universal", fr: "Moteur Universel", de: "Motorsteuergerät Universal", kw: "motor inyeccion" },
@@ -683,6 +774,7 @@
   let dtcLookup = {};
   let dtcFailureTypes = {};
   let ecuSuppliers = {};
+  let ecuFamilies = {};
   let toolTypes = {};
   let connected = false;
   let activeObdPins = "";
@@ -788,6 +880,38 @@
     return Number(zl) === byteLen;
   }
 
+  function isValidHexZone(zCode) {
+    return /^[0-9a-fA-F]{2}([0-9a-fA-F]{2})?$/.test(String(zCode || ""));
+  }
+
+  function hasBlockedSeedKey(meta) {
+    if (!meta) return false;
+    if (typeof meta.keys === "string") {
+      return meta.keys.trim() === "****";
+    }
+    if (meta.keys && typeof meta.keys === "object") {
+      const vals = Object.values(meta.keys).map(v => String(v || "").trim());
+      return vals.length > 0 && vals.every(v => v === "****" || v === "");
+    }
+    return false;
+  }
+
+  function isEcuWritable(meta) {
+    if (!meta) return false;
+    if (meta.coding === false) return false;
+    if (hasBlockedSeedKey(meta)) return false;
+    return true;
+  }
+
+  function resolveParamOptions(obj) {
+    if (!obj) return null;
+    if (Array.isArray(obj.params)) return obj.params;
+    if (obj.params_ref && currentEcu && currentEcu.enums && Array.isArray(currentEcu.enums[obj.params_ref])) {
+      return currentEcu.enums[obj.params_ref];
+    }
+    return null;
+  }
+
   function formatDateHex(hex) {
     if (!hex || hex.length < 6) return hex || "";
     const d = parseInt(hex.slice(0, 2), 16);
@@ -839,7 +963,73 @@
     }
   }
 
-  /* ==================== 5. INICIO: DETECTAR COCHE Y ESCANEO RÁPIDO ==================== */
+  /* ==================== 5. INICIO: DETECTAR COCHE, SALUD OBD Y ESCANEO RÁPIDO ==================== */
+  async function checkObdBasics(silent = false) {
+    const chips = $("obdHealthChips");
+    if (!silent) showGlobalMsg("OBD-II (7DF/7E8)...", "info");
+    try {
+      const r = await api("/api/obd_basics", {});
+      if (!r.ok) {
+        if (!silent) showGlobalMsg(r.error || "OBD-II sin respuesta", "info");
+        return null;
+      }
+      const parts = [];
+      if (typeof r.voltage_v === "number") {
+        const vStr = r.voltage_v.toFixed(2);
+        const low = r.voltage_v < 11.8;
+        parts.push(`<span class="chip" style="${low ? "border-color:#d97706;color:#fde68a;" : ""}"><b>🔋 Batería:</b> ${vStr} V</span>`);
+        if (low && !silent) showGlobalMsg(t("lowBatteryWarn", { v: vStr }), "err");
+      }
+      if (typeof r.rpm === "number") {
+        const running = r.rpm > 0;
+        parts.push(`<span class="chip" style="${running ? "border-color:#dc2626;color:#fca5a5;" : ""}"><b>Motor:</b> ${running ? r.rpm + " rpm" : "Parado (0 rpm)"}</span>`);
+        if (running && !silent) showGlobalMsg(t("engineRunningWarn", { rpm: r.rpm }), "err");
+      }
+      if (typeof r.coolant_c === "number") {
+        parts.push(`<span class="chip"><b>🌡️ Refrig.:</b> ${r.coolant_c} °C</span>`);
+      }
+      if (parts.length > 0) {
+        chips.style.display = "flex";
+        chips.innerHTML = parts.join("");
+        if (!silent && !(r.voltage_v < 11.8) && !(r.rpm > 0)) {
+          showGlobalMsg(`OBD-II OK${typeof r.voltage_v === "number" ? " · " + r.voltage_v.toFixed(2) + " V" : ""}`, "ok");
+        }
+      }
+      return r;
+    } catch (e) {
+      if (!silent) showGlobalMsg(`OBD-II: ${e.message}`, "err");
+      return null;
+    }
+  }
+
+  async function probeMultimediaHint(pins) {
+    // Sondeo no invasivo de pantalla/radio (764/664 UDS o 760/660 KWP)
+    try {
+      const c = await api("/api/connect", {
+        tx_id: "764", rx_id: "664", protocol: "uds",
+        ecu_id: pins === "6_14" ? "IVI" : "NAC",
+        obd_pins: pins || ($("obdPinsSelect").value || "auto"),
+      });
+      if (c.ok) {
+        const usedPins = c.obd_pins || pins;
+        const z2131 = await api("/api/read_zone", { zone: "2131" });
+        await api("/api/disconnect", {});
+        if (usedPins === "6_14") return "IVI (NEA2020)";
+        return z2131.ok ? "NAC / RCC (UDS)" : "Multimedia UDS (764)";
+      }
+    } catch (_) {}
+    try {
+      const k = await api("/api/connect", {
+        tx_id: "760", rx_id: "660", protocol: "kwp_hab", ecu_id: "RD45", obd_pins: "3_8",
+      });
+      if (k.ok) {
+        await api("/api/disconnect", {});
+        return "Radio RD4 / RD45 (KWP)";
+      }
+    } catch (_) {}
+    return "";
+  }
+
   async function detectVehicle() {
     const btn = $("btnDetectCar");
     btn.disabled = true;
@@ -851,7 +1041,11 @@
       });
       if (r.obd_pins) activeObdPins = r.obd_pins;
       if (!r.ok) {
-        showGlobalMsg(t("carDetectFallback"), "info");
+        const mediaFallback = await probeMultimediaHint("3_8");
+        await checkObdBasics(true);
+        showGlobalMsg(mediaFallback
+          ? `${t("carDetectFallback")} (${mediaFallback})`
+          : t("carDetectFallback"), "info");
         return;
       }
       const zr = await api("/api/read_zone", { zone: "F190" });
@@ -862,6 +1056,9 @@
       const info = decodeVinInfo(vinRaw);
       detectedCar = info || { vin: vinRaw || "—", brand: "PSA / Stellantis", model: "BSI2010", year: "", arch: activeObdPins === "6_14" ? "NEA2020" : "AEE2010" };
 
+      const mediaHint = await probeMultimediaHint(activeObdPins);
+      const obdInfo = await checkObdBasics(true);
+
       $("carTitle").textContent = `${detectedCar.brand} ${detectedCar.model}${detectedCar.year ? " (" + detectedCar.year + ")" : ""}`;
       $("carSubtitle").textContent = `${t("carDetected")} · ${activeObdPins === "6_14" ? "NEA2020 (6/14)" : "AEE2010 (3/8)"}`;
       const chips = $("carInfoChips");
@@ -870,9 +1067,16 @@
         <span class="chip"><b>VIN:</b> ${detectedCar.vin}</span>
         <span class="chip"><b>Bus:</b> ${formatPins(activeObdPins) || "Auto"}</span>
         <span class="chip"><b>Arq.:</b> ${detectedCar.arch}</span>
+        ${mediaHint ? `<span class="chip"><b>Pantalla:</b> ${mediaHint}</span>` : ""}
       `;
       updateStatusBadge();
-      showGlobalMsg(`${t("carDetected")}: ${detectedCar.brand} ${detectedCar.model} (${detectedCar.vin})`, "ok");
+      if (obdInfo && typeof obdInfo.voltage_v === "number" && obdInfo.voltage_v < 11.8) {
+        showGlobalMsg(t("lowBatteryWarn", { v: obdInfo.voltage_v.toFixed(2) }), "err");
+      } else if (obdInfo && typeof obdInfo.rpm === "number" && obdInfo.rpm > 0) {
+        showGlobalMsg(t("engineRunningWarn", { rpm: obdInfo.rpm }), "err");
+      } else {
+        showGlobalMsg(`${t("carDetected")}: ${detectedCar.brand} ${detectedCar.model} (${detectedCar.vin})`, "ok");
+      }
     } catch (e) {
       showGlobalMsg(`${t("connectFailed")}: ${e.message}`, "err");
     } finally {
@@ -887,12 +1091,18 @@
     panel.style.display = "block";
     list.innerHTML = "";
 
-    const targets = ["BSI2010", "INJ_UDS", "ESP90", "NAC", "IVI", "DAE_UDS", "AAS_UDS_G6"]
+    const targets = ["BSI2010", "INJ_UDS", "ESP90", "ESPMK100_UDS", "NAC", "RCC", "IVI", "DAE_UDS", "AAS_UDS_G6", "AAS_UDS_G5"]
       .map(id => catalog.find(e => e.id === id))
       .filter(Boolean);
 
+    const repliedKey = new Set();
+
     for (let i = 0; i < targets.length; i++) {
       const m = targets[i];
+      const addrKey = `${m.tx_id}/${m.rx_id}/${m.protocol}`;
+      if (repliedKey.has(addrKey) && m.id !== "IVI") {
+        continue; // Evitar duplicar consultas a la misma dirección CAN que ya respondió
+      }
       prog.textContent = `${t("scanningModule")} ${i + 1}/${targets.length}: ${ecuLabel(m)}...`;
       let statusClass = "ok";
       let badgeHtml = "";
@@ -900,12 +1110,13 @@
 
       try {
         const cr = await api("/api/connect", {
-          tx_id: m.tx_id, rx_id: m.rx_id, protocol: m.protocol, ecu_id: m.id,
+          tx_id: m.tx_id, rx_id: m.rx_id, lin_id: m.lin_id || "", protocol: m.protocol, ecu_id: m.id,
           obd_pins: $("obdPinsSelect").value || "auto",
         });
         if (!cr.ok) {
           badgeHtml = `<span class="q-badge">${t("noReplyBadge")}</span>`;
         } else {
+          repliedKey.add(addrKey);
           if (cr.obd_pins) activeObdPins = cr.obd_pins;
           const dr = await api("/api/read_dtc", {});
           await api("/api/disconnect", {});
@@ -970,11 +1181,14 @@
 
   function renderMaintenanceCards() {
     const cards = [
-      { id: "eco",   badge: "BSI2010",   bcls: "green",  title: t("mEcoTitle"),   desc: t("mEcoDesc"),   steps: "2 pasos", fn: startEcoWizard },
-      { id: "bat",   badge: "12 V",      bcls: "amber",  title: t("mBatTitle"),   desc: t("mBatDesc"),   steps: "3 pasos", fn: startBatteryWizard },
-      { id: "scr",   badge: "AdBlue",    bcls: "amber",  title: t("mScrTitle"),   desc: t("mScrDesc"),   steps: "5 pasos", fn: startScrWizard },
-      { id: "ss",    badge: "S&S",       bcls: "blue",   title: t("mSsTitle"),    desc: t("mSsDesc"),    steps: "3 pasos", fn: startStopStartWizard },
-      { id: "radio", badge: "RD4/RD45",  bcls: "purple", title: t("mRadioTitle"), desc: t("mRadioDesc"), steps: "4 pasos", fn: startRadioVinWizard },
+      { id: "carplay", badge: "NAC/RCC/IVI", bcls: "purple", title: t("mCarplayTitle"),   desc: t("mCarplayDesc"),   steps: "4 pasos", fn: startCarPlayWizard },
+      { id: "cam",     badge: "CÁMARA",      bcls: "purple", title: t("mCamTitle"),       desc: t("mCamDesc"),       steps: "4 pasos", fn: startCameraWizard },
+      { id: "scrvin",  badge: "VIN PANT.",   bcls: "purple", title: t("mScreenVinTitle"), desc: t("mScreenVinDesc"), steps: "4 pasos", fn: startScreenVinWizard },
+      { id: "eco",     badge: "BSI2010",     bcls: "green",  title: t("mEcoTitle"),       desc: t("mEcoDesc"),       steps: "2 pasos", fn: startEcoWizard },
+      { id: "bat",     badge: "12 V",        bcls: "amber",  title: t("mBatTitle"),       desc: t("mBatDesc"),       steps: "3 pasos", fn: startBatteryWizard },
+      { id: "scr",     badge: "AdBlue",      bcls: "amber",  title: t("mScrTitle"),       desc: t("mScrDesc"),       steps: "5 pasos", fn: startScrWizard },
+      { id: "ss",      badge: "S&S",         bcls: "blue",   title: t("mSsTitle"),        desc: t("mSsDesc"),        steps: "3 pasos", fn: startStopStartWizard },
+      { id: "radio",   badge: "RD4/RD45",    bcls: "purple", title: t("mRadioTitle"),     desc: t("mRadioDesc"),     steps: "4 pasos", fn: startRadioVinWizard },
     ];
     const wrap = $("maintCards");
     wrap.innerHTML = "";
@@ -1355,6 +1569,446 @@
     step1();
   }
 
+  // Helper común para asistentes multimedia NAC / RCC / IVI
+  const SCREEN_CFG = {
+    NAC: { ecu_id: "NAC", tx_id: "764", rx_id: "664", pins: "3_8", keys: [{ label: "NAC (D91C)", key: "D91C" }] },
+    RCC: { ecu_id: "RCC", tx_id: "764", rx_id: "664", pins: "3_8", keys: [{ label: "RCC (F107)", key: "F107" }] },
+    IVI: { ecu_id: "IVI", tx_id: "764", rx_id: "664", pins: "6_14", keys: [
+      { label: "IVI (F4AA)", key: "F4AA" },
+      { label: "IVI_2 (6B1D)", key: "6B1D" },
+      { label: "IVI_3 (A3D7)", key: "A3D7" },
+    ]},
+  };
+
+  function saveQuickWizardBackup(ecuId, zonesMap) {
+    const payload = {
+      ecu: ecuId, protocol: "uds", vin: detectedCar ? detectedCar.vin : "",
+      timestamp: new Date().toISOString(), zones: zonesMap,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `backup_${ecuId}_wizard_${Date.now()}.json`;
+    a.click();
+  }
+
+  // Asistente 6: Activar Apple CarPlay y Android Auto (NAC / RCC / IVI)
+  function startCarPlayWizard() {
+    let model = "NAC";
+    let keyVal = "D91C";
+    let zData = {};
+
+    function step1() {
+      openWizard({
+        title: t("mCarplayTitle"), step: 1, total: 4,
+        bodyHtml: `
+          <p>Selecciona el tipo de pantalla táctil de tu vehículo (no compatible con SMEG / SMEG+):</p>
+          <div class="check-list">
+            <label class="check-item"><input type="radio" name="cpMod" value="NAC" ${model === "NAC" ? "checked" : ""}> <span><b>NAC</b> (con navegador TomTom · pines 3/8)</span></label>
+            <label class="check-item"><input type="radio" name="cpMod" value="RCC" ${model === "RCC" ? "checked" : ""}> <span><b>RCC</b> (táctil sin navegador · pines 3/8)</span></label>
+            <label class="check-item"><input type="radio" name="cpMod" value="IVI" ${model === "IVI" ? "checked" : ""}> <span><b>IVI</b> (nueva generación 2021+ · pines 6/14 · sujeta a SGW)</span></label>
+          </div>
+          <div id="cpIviKeyWrap" class="field" style="margin-top:8px;display:${model === "IVI" ? "block" : "none"};">
+            <label for="cpIviKey">Variante Seed-Key IVI</label>
+            <select id="cpIviKey">${SCREEN_CFG.IVI.keys.map(k => `<option value="${k.key}">${k.label}</option>`).join("")}</select>
+          </div>
+        `,
+        buttons: [
+          { label: t("cancel"), onClick: closeWizard },
+          {
+            label: t("next"), cls: "primary",
+            onClick: async () => {
+              model = document.querySelector('input[name="cpMod"]:checked').value;
+              keyVal = model === "IVI" ? $("cpIviKey").value : SCREEN_CFG[model].keys[0].key;
+              await step2();
+            }
+          },
+        ],
+      });
+      document.querySelectorAll('input[name="cpMod"]').forEach(r => {
+        r.onchange = () => { $("cpIviKeyWrap").style.display = r.value === "IVI" ? "block" : "none"; };
+      });
+    }
+
+    async function step2() {
+      const cfg = SCREEN_CFG[model];
+      openWizard({
+        title: t("mCarplayTitle"), step: 2, total: 4, locked: true,
+        bodyHtml: `<div class="step-log"><div class="step-line run">⏳ Conectando con ${model} (${cfg.tx_id}/${cfg.rx_id}) y leyendo configuración actual...</div></div>`,
+      });
+      const c = await api("/api/connect", { tx_id: cfg.tx_id, rx_id: cfg.rx_id, protocol: "uds", ecu_id: model, obd_pins: cfg.pins });
+      if (!c.ok) {
+        openWizard({
+          title: t("mCarplayTitle"), step: 2, total: 4,
+          bodyHtml: `<div class="step-log"><div class="step-line err">✕ ${translateError(c.error)}</div></div>`,
+          buttons: [{ label: t("back"), onClick: step1 }, { label: t("close"), onClick: closeWizard }],
+        });
+        return;
+      }
+      zData = {};
+      if (model === "IVI") {
+        const r2117 = await api("/api/read_zone", { zone: "2117" });
+        if (!r2117.ok) {
+          await api("/api/disconnect", {});
+          openWizard({ title: t("mCarplayTitle"), step: 2, total: 4, bodyHtml: `<div class="step-log"><div class="step-line err">✕ Zona 2117: ${translateError(r2117.error)}</div></div>`, buttons: [{ label: t("close"), onClick: closeWizard }] });
+          return;
+        }
+        zData["2117"] = r2117.data;
+      } else {
+        const r2108 = await api("/api/read_zone", { zone: "2108" });
+        const r2131 = await api("/api/read_zone", { zone: "2131" });
+        if (r2108.ok) zData["2108"] = r2108.data;
+        if (r2131.ok) zData["2131"] = r2131.data;
+        if (!r2108.ok && !r2131.ok) {
+          await api("/api/disconnect", {});
+          openWizard({ title: t("mCarplayTitle"), step: 2, total: 4, bodyHtml: `<div class="step-log"><div class="step-line err">✕ No se pudieron leer las zonas 2108 / 2131.</div></div>`, buttons: [{ label: t("close"), onClick: closeWizard }] });
+          return;
+        }
+      }
+      step3();
+    }
+
+    function step3() {
+      let cpOn = false, aaOn = false, iviWifi = true;
+      if (model === "IVI" && zData["2117"] && zData["2117"].length >= 12) {
+        const b0 = parseInt(zData["2117"].slice(0, 2), 16);
+        const b5 = parseInt(zData["2117"].slice(10, 12), 16);
+        aaOn = (b0 & 0x20) !== 0 || (b5 & 0x30) !== 0;
+        cpOn = (b5 & 0xC0) !== 0;
+        iviWifi = (b5 & 0x80) !== 0 || (b5 & 0x20) !== 0;
+      } else {
+        if (zData["2108"]) {
+          const blen = zData["2108"].length / 2;
+          const cpByte = (model === "NAC" && blen === 10) ? 7 : 6;
+          if (blen > cpByte) cpOn = (parseInt(zData["2108"].slice(cpByte * 2, cpByte * 2 + 2), 16) & 0x20) !== 0;
+        }
+        if (zData["2131"] && zData["2131"].length >= 2) {
+          aaOn = (parseInt(zData["2131"].slice(0, 2), 16) & 0x80) !== 0;
+        }
+      }
+
+      openWizard({
+        title: t("mCarplayTitle"), step: 3, total: 4,
+        bodyHtml: `
+          <p>Estado leído en <b>${model}</b>. Marca las funciones que deseas activar:</p>
+          <div class="check-list">
+            <label class="check-item"><input type="checkbox" id="chkCp" ${cpOn ? "checked" : ""}> <span><b>Apple CarPlay</b> (actualmente: ${cpOn ? "Activado" : "Desactivado"})</span></label>
+            <label class="check-item"><input type="checkbox" id="chkAa" ${aaOn ? "checked" : ""}> <span><b>Android Auto</b> (actualmente: ${aaOn ? "Activado" : "Desactivado"})</span></label>
+            ${model === "IVI" ? `<label class="check-item"><input type="checkbox" id="chkIviWifi" ${iviWifi ? "checked" : ""}> <span>Habilitar conexión inalámbrica (USB + Wi-Fi)</span></label>` : ""}
+          </div>
+          <div class="warn-box">Descarga el backup antes de confirmar. Al finalizar podrás reiniciar la pantalla.</div>
+        `,
+        buttons: [
+          { label: t("cancel"), onClick: async () => { await api("/api/disconnect", {}); closeWizard(); } },
+          { label: t("downloadBackupFirst"), cls: "accent", onClick: () => saveQuickWizardBackup(model, zData) },
+          {
+            label: t("confirmWriteNow"), cls: "danger",
+            onClick: () => step4($("chkCp").checked, $("chkAa").checked, model === "IVI" ? $("chkIviWifi").checked : false)
+          },
+        ],
+      });
+    }
+
+    async function step4(wantCp, wantAa, wantWifi) {
+      openWizard({
+        title: t("mCarplayTitle"), step: 4, total: 4, locked: true,
+        bodyHtml: `<div class="warn-box">${t("doNotTurnOff")}</div><div id="cpLog" class="step-log"></div>`,
+      });
+      const log = $("cpLog");
+      const add = (txt, cls) => { const d = document.createElement("div"); d.className = "step-line " + cls; d.textContent = txt; log.appendChild(d); return d; };
+      const toWrite = [];
+
+      if (model === "IVI" && zData["2117"] && zData["2117"].length >= 12) {
+        let hex = zData["2117"];
+        let b0 = parseInt(hex.slice(0, 2), 16);
+        let b4 = parseInt(hex.slice(8, 10), 16);
+        let b5 = parseInt(hex.slice(10, 12), 16);
+        b0 = wantAa ? (b0 | 0x20) : (b0 & ~0x20);
+        b4 = (wantCp || wantAa) ? (b4 | 0x80) : (b4 & ~0x80);
+        b5 = (b5 & ~0xC0) | (wantCp ? (wantWifi ? 0x80 : 0x40) : 0x00);
+        b5 = (b5 & ~0x30) | (wantAa ? (wantWifi ? 0x20 : 0x10) : 0x00);
+        hex = replaceHexSlice(hex, 0, 1, b0.toString(16));
+        hex = replaceHexSlice(hex, 4, 1, b4.toString(16));
+        hex = replaceHexSlice(hex, 5, 1, b5.toString(16));
+        toWrite.push(["2117", hex]);
+      } else {
+        if (zData["2108"]) {
+          const blen = zData["2108"].length / 2;
+          const cpByte = (model === "NAC" && blen === 10) ? 7 : 6;
+          if (blen > cpByte) {
+            let b = parseInt(zData["2108"].slice(cpByte * 2, cpByte * 2 + 2), 16);
+            b = wantCp ? (b | 0x20) : (b & ~0x20);
+            toWrite.push(["2108", replaceHexSlice(zData["2108"], cpByte, 1, b.toString(16))]);
+          }
+        }
+        if (zData["2131"] && zData["2131"].length >= 2) {
+          let b = parseInt(zData["2131"].slice(0, 2), 16);
+          b = wantAa ? (b | 0x80) : (b & ~0x80);
+          toWrite.push(["2131", replaceHexSlice(zData["2131"], 0, 1, b.toString(16))]);
+        }
+      }
+
+      let okAll = true;
+      for (const [z, hx] of toWrite) {
+        const ln = add(`⏳ Grabando zona ${z} en ${model}...`, "run");
+        const wr = await api("/api/write_zone", { zone: z, data: hx, key: keyVal, traceability: false });
+        ln.className = "step-line " + (wr.ok ? "ok" : "err");
+        ln.textContent = wr.ok ? `✓ Zona ${z} grabada y verificada.` : `✕ ${z}: ${translateError(wr.error)}`;
+        if (!wr.ok) { okAll = false; break; }
+      }
+      if (okAll && toWrite.length > 0) {
+        const tl = add("⏳ Grabando trazabilidad segura (2E 29 01)...", "run");
+        const tr = await api("/api/traceability", {});
+        tl.className = "step-line " + (tr.ok ? "ok" : "err");
+        tl.textContent = tr.ok ? "✓ Trazabilidad confirmada." : `✕ ${translateError(tr.error)}`;
+      }
+      openWizard({
+        title: okAll ? t("writeSuccessTitle") : t("mCarplayTitle"), step: 4, total: 4,
+        bodyHtml: log.outerHTML + (okAll ? `<p class="muted" style="margin-top:8px;">${t("writeRebootAsk")}</p>` : ""),
+        buttons: [
+          ...(okAll ? [{
+            label: t("rebootEcu"), cls: "warn",
+            onClick: async () => {
+              const rb = await api("/api/reboot", { ecu_id: model });
+              await api("/api/disconnect", {});
+              showGlobalMsg(rb.ok ? t("rebootDone") : translateError(rb.error), rb.ok ? "ok" : "err");
+              closeWizard();
+            }
+          }] : []),
+          { label: t("finish"), cls: "primary", onClick: async () => { await api("/api/disconnect", {}); closeWizard(); } },
+        ],
+      });
+    }
+
+    step1();
+  }
+
+  // Asistente 7: Activar cámara de marcha atrás (NAC / RCC / IVI)
+  function startCameraWizard() {
+    let model = "NAC";
+    let keyVal = "D91C";
+    let zone = "2106";
+    let origHex = "";
+
+    function step1() {
+      openWizard({
+        title: t("mCamTitle"), step: 1, total: 4,
+        bodyHtml: `
+          <p>Selecciona tu pantalla táctil (asegúrate de que la cámara trasera está montada y cableada):</p>
+          <div class="check-list">
+            <label class="check-item"><input type="radio" name="camMod" value="NAC" ${model === "NAC" ? "checked" : ""}> <span><b>NAC</b> (zona <code>2106</code> · pines 3/8)</span></label>
+            <label class="check-item"><input type="radio" name="camMod" value="RCC" ${model === "RCC" ? "checked" : ""}> <span><b>RCC</b> (zona <code>2106</code> · pines 3/8)</span></label>
+            <label class="check-item"><input type="radio" name="camMod" value="IVI" ${model === "IVI" ? "checked" : ""}> <span><b>IVI</b> (zona <code>210C</code> · pines 6/14 · sujeta a SGW)</span></label>
+          </div>
+          <div id="camIviKeyWrap" class="field" style="margin-top:8px;display:${model === "IVI" ? "block" : "none"};">
+            <label for="camIviKey">Variante Seed-Key IVI</label>
+            <select id="camIviKey">${SCREEN_CFG.IVI.keys.map(k => `<option value="${k.key}">${k.label}</option>`).join("")}</select>
+          </div>
+        `,
+        buttons: [
+          { label: t("cancel"), onClick: closeWizard },
+          {
+            label: t("next"), cls: "primary",
+            onClick: async () => {
+              model = document.querySelector('input[name="camMod"]:checked').value;
+              keyVal = model === "IVI" ? $("camIviKey").value : SCREEN_CFG[model].keys[0].key;
+              zone = model === "IVI" ? "210C" : "2106";
+              await step2();
+            }
+          },
+        ],
+      });
+      document.querySelectorAll('input[name="camMod"]').forEach(r => {
+        r.onchange = () => { $("camIviKeyWrap").style.display = r.value === "IVI" ? "block" : "none"; };
+      });
+    }
+
+    async function step2() {
+      const cfg = SCREEN_CFG[model];
+      openWizard({
+        title: t("mCamTitle"), step: 2, total: 4, locked: true,
+        bodyHtml: `<div class="step-log"><div class="step-line run">⏳ Conectando con ${model} y leyendo zona ${zone}...</div></div>`,
+      });
+      const c = await api("/api/connect", { tx_id: cfg.tx_id, rx_id: cfg.rx_id, protocol: "uds", ecu_id: model, obd_pins: cfg.pins });
+      if (!c.ok) {
+        openWizard({ title: t("mCamTitle"), step: 2, total: 4, bodyHtml: `<div class="step-log"><div class="step-line err">✕ ${translateError(c.error)}</div></div>`, buttons: [{ label: t("back"), onClick: step1 }, { label: t("close"), onClick: closeWizard }] });
+        return;
+      }
+      const r = await api("/api/read_zone", { zone });
+      if (!r.ok || !r.data || r.data.length < 2) {
+        await api("/api/disconnect", {});
+        openWizard({ title: t("mCamTitle"), step: 2, total: 4, bodyHtml: `<div class="step-log"><div class="step-line err">✕ Zona ${zone}: ${translateError(r.error || "Error")}</div></div>`, buttons: [{ label: t("close"), onClick: closeWizard }] });
+        return;
+      }
+      origHex = r.data;
+      step3();
+    }
+
+    function step3() {
+      const bitMask = model === "IVI" ? 0x40 : 0x80;
+      const curOn = (parseInt(origHex.slice(0, 2), 16) & bitMask) !== 0;
+      openWizard({
+        title: t("mCamTitle"), step: 3, total: 4,
+        bodyHtml: `
+          <p>Estado actual de cámara trasera en <b>${model}</b> (zona <code>${zone}</code>): <b>${curOn ? "Activada" : "Desactivada"}</b></p>
+          <div class="check-list">
+            <label class="check-item"><input type="checkbox" id="chkCamOn" checked> <span><b>Activar cámara de marcha atrás</b></span></label>
+          </div>
+          <div class="warn-box">Descarga el backup antes de escribir. Recuerda activar también la presencia de cámara en BSI si haces retrofit completo.</div>
+        `,
+        buttons: [
+          { label: t("cancel"), onClick: async () => { await api("/api/disconnect", {}); closeWizard(); } },
+          { label: t("downloadBackupFirst"), cls: "accent", onClick: () => saveQuickWizardBackup(model, { [zone]: origHex }) },
+          { label: t("confirmWriteNow"), cls: "danger", onClick: () => step4($("chkCamOn").checked) },
+        ],
+      });
+    }
+
+    async function step4(enable) {
+      const bitMask = model === "IVI" ? 0x40 : 0x80;
+      let b0 = parseInt(origHex.slice(0, 2), 16);
+      b0 = enable ? (b0 | bitMask) : (b0 & ~bitMask);
+      const newHex = replaceHexSlice(origHex, 0, 1, b0.toString(16));
+      openWizard({
+        title: t("mCamTitle"), step: 4, total: 4, locked: true,
+        bodyHtml: `<div class="warn-box">${t("doNotTurnOff")}</div><div class="step-log"><div class="step-line run">⏳ Grabando zona ${zone} en ${model}...</div></div>`,
+      });
+      const wr = await api("/api/write_zone", { zone, data: newHex, key: keyVal, traceability: true });
+      openWizard({
+        title: wr.ok ? t("writeSuccessTitle") : t("mCamTitle"), step: 4, total: 4,
+        bodyHtml: `<div class="step-log"><div class="step-line ${wr.ok ? "ok" : "err"}">${wr.ok ? `✓ Cámara ${enable ? "activada" : "desactivada"} y verificada en ${model}.` : "✕ " + translateError(wr.error)}</div></div>`,
+        buttons: [
+          ...(wr.ok ? [{
+            label: t("rebootEcu"), cls: "warn",
+            onClick: async () => {
+              const rb = await api("/api/reboot", { ecu_id: model });
+              await api("/api/disconnect", {});
+              showGlobalMsg(rb.ok ? t("rebootDone") : translateError(rb.error), rb.ok ? "ok" : "err");
+              closeWizard();
+            }
+          }] : []),
+          { label: t("finish"), cls: "primary", onClick: async () => { await api("/api/disconnect", {}); closeWizard(); } },
+        ],
+      });
+    }
+
+    step1();
+  }
+
+  // Asistente 8: Casar pantalla táctil de desguace con VIN (NAC / RCC / IVI)
+  function startScreenVinWizard() {
+    let model = "NAC";
+    let keyVal = "D91C";
+    let curVin = "";
+    let origHex = "";
+
+    function step1() {
+      openWizard({
+        title: t("mScreenVinTitle"), step: 1, total: 4,
+        bodyHtml: `
+          <p>Selecciona la pantalla táctil de sustitución que quieres casar con tu VIN (zona <code>F190</code>):</p>
+          <div class="check-list">
+            <label class="check-item"><input type="radio" name="svMod" value="NAC" ${model === "NAC" ? "checked" : ""}> <span><b>NAC</b> (pines 3/8)</span></label>
+            <label class="check-item"><input type="radio" name="svMod" value="RCC" ${model === "RCC" ? "checked" : ""}> <span><b>RCC</b> (pines 3/8)</span></label>
+            <label class="check-item"><input type="radio" name="svMod" value="IVI" ${model === "IVI" ? "checked" : ""}> <span><b>IVI</b> (pines 6/14 · sujeta a SGW)</span></label>
+          </div>
+          <div id="svIviKeyWrap" class="field" style="margin-top:8px;display:${model === "IVI" ? "block" : "none"};">
+            <label for="svIviKey">Variante Seed-Key IVI</label>
+            <select id="svIviKey">${SCREEN_CFG.IVI.keys.map(k => `<option value="${k.key}">${k.label}</option>`).join("")}</select>
+          </div>
+        `,
+        buttons: [
+          { label: t("cancel"), onClick: closeWizard },
+          {
+            label: t("next"), cls: "primary",
+            onClick: async () => {
+              model = document.querySelector('input[name="svMod"]:checked').value;
+              keyVal = model === "IVI" ? $("svIviKey").value : SCREEN_CFG[model].keys[0].key;
+              await step2();
+            }
+          },
+        ],
+      });
+      document.querySelectorAll('input[name="svMod"]').forEach(r => {
+        r.onchange = () => { $("svIviKeyWrap").style.display = r.value === "IVI" ? "block" : "none"; };
+      });
+    }
+
+    async function step2() {
+      const cfg = SCREEN_CFG[model];
+      openWizard({
+        title: t("mScreenVinTitle"), step: 2, total: 4, locked: true,
+        bodyHtml: `<div class="step-log"><div class="step-line run">⏳ Conectando con ${model} y leyendo VIN actual (F190)...</div></div>`,
+      });
+      const c = await api("/api/connect", { tx_id: cfg.tx_id, rx_id: cfg.rx_id, protocol: "uds", ecu_id: model, obd_pins: cfg.pins });
+      if (!c.ok) {
+        openWizard({ title: t("mScreenVinTitle"), step: 2, total: 4, bodyHtml: `<div class="step-log"><div class="step-line err">✕ ${translateError(c.error)}</div></div>`, buttons: [{ label: t("back"), onClick: step1 }, { label: t("close"), onClick: closeWizard }] });
+        return;
+      }
+      const r = await api("/api/read_zone", { zone: "F190" });
+      origHex = r.ok ? (r.data || "") : "";
+      curVin = origHex ? hexToAscii(origHex) : "";
+      step3();
+    }
+
+    function step3() {
+      const prefill = (detectedCar && detectedCar.vin && detectedCar.vin.length === 17) ? detectedCar.vin : curVin;
+      openWizard({
+        title: t("mScreenVinTitle"), step: 3, total: 4,
+        bodyHtml: `
+          <p>VIN leído en la pantalla ${model}: <b>${curVin || "—"}</b></p>
+          <div class="field">
+            <label for="svVinInp">Nuevo VIN del vehículo (17 caracteres exactos)</label>
+            <input id="svVinInp" type="text" maxlength="17" value="${prefill}" placeholder="VF3..." style="font-family:monospace;text-transform:uppercase;" />
+          </div>
+          <p id="svVinErr" class="muted" style="font-size:12px;"></p>
+        `,
+        buttons: [
+          { label: t("cancel"), onClick: async () => { await api("/api/disconnect", {}); closeWizard(); } },
+          { label: t("downloadBackupFirst"), cls: "accent", onClick: () => saveQuickWizardBackup(model, { F190: origHex }) },
+          {
+            label: t("confirmWriteNow"), cls: "danger",
+            onClick: async () => {
+              const v = $("svVinInp").value.trim().toUpperCase();
+              if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(v)) {
+                $("svVinErr").textContent = "El VIN debe tener exactamente 17 caracteres alfanuméricos válidos.";
+                $("svVinErr").style.color = "#fca5a5";
+                return;
+              }
+              await step4(v);
+            }
+          },
+        ],
+      });
+    }
+
+    async function step4(newVin) {
+      openWizard({
+        title: t("mScreenVinTitle"), step: 4, total: 4, locked: true,
+        bodyHtml: `<div class="warn-box">${t("doNotTurnOff")}</div><div class="step-log"><div class="step-line run">⏳ Grabando VIN ${newVin} en ${model} (F190) + trazabilidad...</div></div>`,
+      });
+      const wr = await api("/api/write_zone", { zone: "F190", data: asciiToHex(newVin), key: keyVal, traceability: true });
+      openWizard({
+        title: wr.ok ? t("writeSuccessTitle") : t("mScreenVinTitle"), step: 4, total: 4,
+        bodyHtml: `<div class="step-log"><div class="step-line ${wr.ok ? "ok" : "err"}">${wr.ok ? `✓ VIN ${newVin} grabado y verificado en ${model}.` : "✕ " + translateError(wr.error)}</div></div>`,
+        buttons: [
+          ...(wr.ok ? [{
+            label: t("rebootEcu"), cls: "warn",
+            onClick: async () => {
+              const rb = await api("/api/reboot", { ecu_id: model });
+              await api("/api/disconnect", {});
+              showGlobalMsg(rb.ok ? t("rebootDone") : translateError(rb.error), rb.ok ? "ok" : "err");
+              closeWizard();
+            }
+          }] : []),
+          { label: t("finish"), cls: "primary", onClick: async () => { await api("/api/disconnect", {}); closeWizard(); } },
+        ],
+      });
+    }
+
+    step1();
+  }
+
   /* ==================== 7. CENTRALITAS POR CATEGORÍAS HUMANAS ==================== */
   function renderHumanCategories(filter = "") {
     const wrap = $("humanCategories");
@@ -1365,7 +2019,6 @@
     for (const c of CAT_ORDER) grouped[c] = [];
 
     for (const e of catalog) {
-      if (LIN_ECUS.has(e.id)) continue; // Ocultar LIN en modo guiado
       const h = ECU_HUMAN[e.id] || { cat: "catBody", es: e.name || e.id, kw: "" };
       const label = ecuLabel(e);
       const hay = `${label} ${e.id} ${e.family} ${h.kw || ""}`.toLowerCase();
@@ -1408,16 +2061,18 @@
     $("ecuBrowser").style.display = "none";
     $("ecuWorkspace").style.display = "block";
     $("wsEcuTitle").textContent = ecuLabel(meta);
-    $("wsEcuSub").textContent = `${meta.id} · ${meta.protocol.toUpperCase()} · TX 0x${meta.tx_id} / RX 0x${meta.rx_id}`;
+    const linPart = meta.lin_id ? ` · LIN 0x${meta.lin_id}` : "";
+    $("wsEcuSub").textContent = `${meta.id} · ${meta.protocol.toUpperCase()} · TX 0x${meta.tx_id} / RX 0x${meta.rx_id}${linPart}`;
     $("rawTx").value = meta.tx_id || "";
     $("rawRx").value = meta.rx_id || "";
+    if ($("rawLin")) $("rawLin").value = meta.lin_id || "";
 
     // Mostrar selector de variante SOLO si hay múltiples claves Seed-Key (si hay 0 o 1, es 100% automático e invisible)
     const vWrap = $("wsVariantWrap");
     const vSel = $("wsKeySelect");
     vSel.innerHTML = "";
     if (meta.keys && typeof meta.keys === "object") {
-      const entries = Object.entries(meta.keys);
+      const entries = Object.entries(meta.keys).filter(([, val]) => String(val || "").trim() && String(val || "").trim() !== "****");
       for (const [label, val] of entries) {
         const o = document.createElement("option");
         o.value = val;
@@ -1455,13 +2110,20 @@
   }
 
   function updateChangedCount() {
+    const canWrite = isEcuWritable(currentMeta);
     let n = 0;
-    for (const z of Object.keys(zoneValues)) {
-      if (zoneValues[z].curHex !== zoneValues[z].origHex) n++;
+    if (canWrite) {
+      for (const z of Object.keys(zoneValues)) {
+        const zDef = currentEcu && currentEcu.zones && currentEcu.zones[z];
+        if (!zDef || zDef.read_only || !isValidHexZone(z)) continue;
+        if (zoneValues[z].curHex !== zoneValues[z].origHex) n++;
+      }
     }
     $("changedCount").textContent = String(n);
-    $("btnWsReviewWrite").disabled = !connected || n === 0;
-    $("btnWsBackup").disabled = Object.keys(zoneValues).length === 0;
+    $("btnWsReviewWrite").disabled = !connected || !canWrite || n === 0;
+    const hasZones = Object.keys(zoneValues).length > 0;
+    $("btnWsBackup").disabled = !hasZones;
+    if ($("btnWsBackupCsv")) $("btnWsBackupCsv").disabled = !hasZones;
   }
 
   async function loadCurrentEcuJson() {
@@ -1486,7 +2148,13 @@
     renderSubTabs();
     renderZones();
     updateChangedCount();
-    showGlobalMsg(t("ecuReady", { n: Object.keys(currentEcu.zones || {}).length }), "ok");
+    if (currentMeta.coding === false) {
+      showGlobalMsg(t("ecuNoCoding"), "info");
+    } else if (hasBlockedSeedKey(currentMeta)) {
+      showGlobalMsg(t("ecuUnknownKey"), "info");
+    } else {
+      showGlobalMsg(t("ecuReady", { n: Object.keys(currentEcu.zones || {}).length }), "ok");
+    }
   }
 
   function renderSubTabs() {
@@ -1540,33 +2208,42 @@
       const zv = zoneValues[zCode];
       const curHex = zv ? zv.curHex : "";
       const byteLen = Math.floor(curHex.length / 2);
-      const isMod = zv && zv.curHex !== zv.origHex;
-      const isRO = !!zDef.read_only;
+      const validHexZ = isValidHexZone(zCode);
+      const canWriteEcu = isEcuWritable(currentMeta);
+      const isRO = !!zDef.read_only || !canWriteEcu || !validHexZ;
+      const isMod = !isRO && zv && zv.curHex !== zv.origHex;
 
       const card = document.createElement("div");
       card.className = "zone-card" + (isMod ? " modified" : "");
 
       const head = document.createElement("div");
       head.className = "zone-head";
-      head.innerHTML = `<div><span class="zone-code">${zCode}</span> <b>${zName}</b> ${isRO ? `<span class="muted">(${t("readOnly")})</span>` : ""}</div>`;
+      const roBadge = !validHexZ
+        ? `<span class="muted">(${t("invalidZoneCode")})</span>`
+        : (isRO ? `<span class="muted">(${t("readOnly")})</span>` : "");
+      head.innerHTML = `<div><span class="zone-code">${zCode}</span> <b>${zName}</b> ${roBadge}</div>`;
       const btnR = document.createElement("button");
       btnR.className = "btn sm";
       btnR.textContent = t("readBtn");
-      btnR.disabled = !connected;
+      btnR.disabled = !connected || !validHexZ;
       btnR.onclick = () => readSingleZone(zCode);
       head.appendChild(btnR);
       card.appendChild(head);
 
       const syncZoneHex = (newHex, rootInp) => {
-        if (!zoneValues[zCode]) return;
+        if (!zoneValues[zCode] || isRO) return;
         zoneValues[zCode].curHex = newHex.toUpperCase();
         if (rootInp) rootInp.value = zoneValues[zCode].curHex;
         card.classList.toggle("modified", zoneValues[zCode].curHex !== zoneValues[zCode].origHex);
         updateChangedCount();
       };
 
-      /* 1. Zona directa CHECKBOX (EcuZoneCheckBox sin mask: 01=Checked, 00=Unchecked) */
+      /* 1. Zona directa CHECKBOX (EcuZoneCheckBox sin mask: respeta byte y available_logic) */
       if (zDef.form_type === "checkbox" && !("mask" in zDef)) {
+        const bIdx = (typeof zDef.byte === "number" && zDef.byte >= 0 && zDef.byte < byteLen) ? zDef.byte : 0;
+        const bHex = byteLen > 0 ? curHex.slice(bIdx * 2, bIdx * 2 + 2) : "";
+        const activeHigh = zDef.available_logic !== "active_low";
+        const isOn = bHex !== "" && parseInt(bHex, 16) > 0;
         const prow = document.createElement("div");
         prow.className = "param-row";
         const lbl = document.createElement("label");
@@ -1577,13 +2254,15 @@
         chk.type = "checkbox";
         chk.style.width = "18px";
         chk.style.height = "18px";
-        chk.checked = curHex === "01";
-        chk.disabled = isRO || !zv;
+        chk.checked = bHex !== "" ? (activeHigh ? isOn : !isOn) : false;
+        chk.disabled = isRO || !zv || (typeof zDef.byte === "number" && zDef.byte >= byteLen && byteLen > 0);
         const valTag = document.createElement("span");
         valTag.className = "zone-code";
         valTag.textContent = curHex || "--";
         chk.onchange = () => {
-          const next = chk.checked ? "01" : "00";
+          const wantOn = activeHigh ? chk.checked : !chk.checked;
+          const nextByte = wantOn ? "01" : "00";
+          const next = byteLen > 1 ? replaceHexSlice(zoneValues[zCode].curHex, bIdx, 1, nextByte) : nextByte;
           valTag.textContent = next;
           syncZoneHex(next, null);
         };
@@ -1596,8 +2275,9 @@
         continue;
       }
 
-      /* 2. Zona directa COMBOBOX (EcuZoneComboBox sin mask: params con value hex o mask bin) */
-      if (zDef.form_type === "combobox" && Array.isArray(zDef.params)) {
+      /* 2. Zona directa COMBOBOX (EcuZoneComboBox: params directos o params_ref) */
+      const topComboOpts = zDef.form_type === "combobox" ? resolveParamOptions(zDef) : null;
+      if (topComboOpts) {
         const prow = document.createElement("div");
         prow.className = "param-row";
         const sel = document.createElement("select");
@@ -1607,7 +2287,7 @@
         const hexLen = Math.max(2, curHex.length || 2);
         const curBig = curHex ? BigInt("0x" + curHex) : null;
         let matched = false;
-        for (const opt of zDef.params) {
+        for (const opt of topComboOpts) {
           const obig = optionBigInt(opt);
           const o = document.createElement("option");
           o.value = obig.toString(16).toUpperCase().padStart(hexLen, "0");
@@ -1642,7 +2322,10 @@
           inp.value = curHex ? formatDateHex(curHex) : "";
           inp.disabled = true;
         } else if (zDef.type === "zi_sup") {
-          inp.value = curHex ? (ecuSuppliers[curHex] || curHex) : "";
+          const slice = (typeof zDef.byte === "number" && typeof zDef.byte_range === "number" && zDef.byte + zDef.byte_range <= byteLen)
+            ? curHex.slice(zDef.byte * 2, (zDef.byte + zDef.byte_range) * 2)
+            : curHex;
+          inp.value = slice ? (ecuSuppliers[slice] || slice) : "";
           inp.disabled = true;
         } else if (zDef.type === "mileage") {
           inp.value = curHex ? String(parseInt(curHex, 16) / 10) : "";
@@ -1695,7 +2378,7 @@
             const mask = maskBigInt(p.mask);
             const slice = zoneValues[zCode].curHex.slice(p.byte * 2, (p.byte + size) * 2);
             const curVal = BigInt("0x" + slice);
-            const activeHigh = p.available_logic === "active_high";
+            const activeHigh = p.available_logic !== "active_low";
             const bitOn = (curVal & mask) > 0n;
             const checked = activeHigh ? bitOn : !bitOn;
 
@@ -1722,8 +2405,9 @@
             continue;
           }
 
-          /* 4b. Subparámetro COMBOBOX (EcuZoneComboBox multibyte + mask bin / value hex) */
-          if (p.form_type === "combobox" && Array.isArray(p.params) && p.mask) {
+          /* 4b. Subparámetro COMBOBOX (EcuZoneComboBox multibyte + mask bin / value hex + params_ref) */
+          const comboOpts = p.form_type === "combobox" ? resolveParamOptions(p) : null;
+          if (comboOpts && p.mask) {
             const size = maskByteSize(p.mask);
             if (p.byte + size > byteLen) continue;
             const mask = maskBigInt(p.mask);
@@ -1738,7 +2422,7 @@
             sel.disabled = pRO;
 
             let matched = false;
-            for (const opt of p.params) {
+            for (const opt of comboOpts) {
               const obig = optionBigInt(opt);
               const o = document.createElement("option");
               o.value = obig.toString(16);
@@ -1838,6 +2522,8 @@
                 inp.value = toolTypes[slice] || slice; subRO = true;
               } else if (p.type === "zi_sup") {
                 inp.value = ecuSuppliers[slice] || slice; subRO = true;
+              } else if (p.type === "zi_sys") {
+                inp.value = ecuFamilies[slice] || slice; subRO = true;
               } else if (p.type === "string_date") {
                 inp.value = formatDateHex(slice); subRO = true;
               } else if (p.type === "string_ascii") {
@@ -1887,7 +2573,7 @@
 
   async function readAllZones() {
     if (!currentEcu || !currentEcu.zones) return;
-    const codes = Object.keys(currentEcu.zones);
+    const codes = Object.keys(currentEcu.zones).filter(isValidHexZone);
     let okCount = 0;
     for (let i = 0; i < codes.length; i++) {
       const z = codes[i];
@@ -1920,9 +2606,43 @@
     a.click();
   }
 
+  function downloadBackupCsv() {
+    const ecuName = currentMeta ? currentMeta.id : "unknown";
+    const lines = [];
+    for (const [k, v] of Object.entries(zoneValues)) {
+      if (!isValidHexZone(k) || !v.origHex) continue;
+      lines.push(`${k};${v.origHex.toUpperCase()}`);
+    }
+    const blob = new Blob([lines.join("\n") + "\n"], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `backup_${ecuName}_${Date.now()}.csv`;
+    a.click();
+  }
+
+  function parsePyPsaDiagCsv(text) {
+    const zones = {};
+    for (const rawLine of String(text || "").split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line || line.startsWith("#") || line.startsWith("//")) continue;
+      const parts = line.split(/[;,]/);
+      if (parts.length < 2) continue;
+      const z = parts[0].trim().toUpperCase();
+      const hx = parts[1].trim().replace(/\s+/g, "").toUpperCase();
+      if (isValidHexZone(z) && /^[0-9A-F]+$/.test(hx) && (hx.length % 2) === 0) {
+        zones[z] = hx;
+      }
+    }
+    return zones;
+  }
+
   /* ==================== 8. ASISTENTE DE TELECODIFICADO SEGURO (ANTES → DESPUÉS) ==================== */
   function openSafeWriteWizard() {
-    const changed = Object.entries(zoneValues).filter(([, v]) => v.curHex !== v.origHex);
+    if (!isEcuWritable(currentMeta)) return;
+    const changed = Object.entries(zoneValues).filter(([zCode, v]) => {
+      const zDef = currentEcu && currentEcu.zones && currentEcu.zones[zCode];
+      return zDef && !zDef.read_only && isValidHexZone(zCode) && v.curHex !== v.origHex;
+    });
     if (changed.length === 0) return;
 
     const rowsHtml = changed.map(([zCode, val]) => {
@@ -2119,6 +2839,7 @@
   document.querySelectorAll(".nav-item").forEach(btn => { btn.onclick = () => switchView(btn.dataset.view); });
 
   $("btnDetectCar").onclick = detectVehicle;
+  if ($("btnCheckObd")) $("btnCheckObd").onclick = () => checkObdBasics(false);
   $("qaQuickScan").onclick = runQuickScan;
   $("qaEcoExit").onclick = startEcoWizard;
   $("qaGoMaint").onclick = () => switchView("maintenance");
@@ -2148,13 +2869,18 @@
     showGlobalMsg(`${t("connecting")} ${ecuLabel(currentMeta)}...`, "info");
     try {
       const r = await api("/api/connect", {
-        tx_id: currentMeta.tx_id, rx_id: currentMeta.rx_id, protocol: currentMeta.protocol,
-        ecu_id: currentMeta.id, obd_pins: $("obdPinsSelect").value || "auto",
+        tx_id: currentMeta.tx_id, rx_id: currentMeta.rx_id, lin_id: currentMeta.lin_id || "",
+        protocol: currentMeta.protocol, ecu_id: currentMeta.id, obd_pins: $("obdPinsSelect").value || "auto",
       });
       if (r.obd_pins) activeObdPins = r.obd_pins;
       if (!r.ok) { showGlobalMsg(translateError(r.error || t("connectFailed")), "err"); setWsConnectedUI(false); return; }
+      const preserveLoadedBackup = currentEcu && Object.keys(zoneValues).length > 0;
       setWsConnectedUI(true);
-      await loadCurrentEcuJson();
+      if (!preserveLoadedBackup) {
+        await loadCurrentEcuJson();
+      } else {
+        updateChangedCount();
+      }
     } catch (e) {
       showGlobalMsg(`${t("connectFailed")}: ${e.message}`, "err");
     }
@@ -2168,6 +2894,7 @@
 
   $("btnWsReadAll").onclick = readAllZones;
   $("btnWsBackup").onclick = downloadBackup;
+  if ($("btnWsBackupCsv")) $("btnWsBackupCsv").onclick = downloadBackupCsv;
   $("btnWsReviewWrite").onclick = openSafeWriteWizard;
 
   $("btnWsReboot").onclick = async () => {
@@ -2208,15 +2935,43 @@
     const file = e.target.files && e.target.files[0];
     if (!file) return;
     try {
-      const parsed = JSON.parse(await file.text());
-      const meta = catalog.find(x => x.id === parsed.ecu);
-      if (!meta || !parsed.zones) { showGlobalMsg(t("backupInvalid"), "err"); return; }
-      openEcuWorkspace(meta);
-      await loadCurrentEcuJson();
+      const txt = await file.text();
+      let meta = null;
+      let zonesObj = null;
+
+      if (file.name.toLowerCase().endsWith(".csv") || (!txt.trim().startsWith("{") && txt.includes(";"))) {
+        zonesObj = parsePyPsaDiagCsv(txt);
+        meta = currentMeta || catalog.find(x => x.path === $("expertSelect").value);
+        if (!meta) { showGlobalMsg(t("csvNeedEcu"), "err"); e.target.value = ""; return; }
+        if (Object.keys(zonesObj).length === 0) { showGlobalMsg(t("backupInvalid"), "err"); e.target.value = ""; return; }
+      } else {
+        const parsed = JSON.parse(txt);
+        meta = catalog.find(x => x.id === parsed.ecu);
+        zonesObj = parsed.zones;
+      }
+
+      if (!meta || !zonesObj) { showGlobalMsg(t("backupInvalid"), "err"); e.target.value = ""; return; }
+      const sameEcuLive = currentMeta && currentMeta.id === meta.id && currentEcu && connected;
+      if (!sameEcuLive) {
+        openEcuWorkspace(meta);
+        await loadCurrentEcuJson();
+      } else {
+        switchView("ecus");
+      }
+      if (!isEcuWritable(meta)) {
+        showGlobalMsg(meta.coding === false ? t("ecuNoCoding") : t("ecuUnknownKey"), "err");
+        e.target.value = "";
+        return;
+      }
       let count = 0;
-      for (const [z, hex] of Object.entries(parsed.zones)) {
-        zoneValues[z] = { origHex: "", curHex: String(hex).toUpperCase() };
-        count++;
+      for (const [z, hex] of Object.entries(zonesObj)) {
+        const zDef = currentEcu && currentEcu.zones && currentEcu.zones[z];
+        if (!zDef || zDef.read_only || !isValidHexZone(z)) continue;
+        const cleanHex = String(hex || "").trim().toUpperCase();
+        if (!cleanHex || !/^[0-9A-F]+$/.test(cleanHex) || (cleanHex.length % 2) !== 0) continue;
+        const prevOrig = (sameEcuLive && zoneValues[z]) ? zoneValues[z].origHex : "";
+        zoneValues[z] = { origHex: prevOrig, curHex: cleanHex };
+        if (cleanHex !== prevOrig) count++;
       }
       renderZones();
       updateChangedCount();
@@ -2230,20 +2985,77 @@
   $("btnRawSend").onclick = async () => {
     const tx = $("rawTx").value.trim();
     const rx = $("rawRx").value.trim();
+    const lin = $("rawLin") ? $("rawLin").value.trim() : "";
     const hex = $("rawHex").value.trim();
     const log = $("rawLog");
-    log.textContent += `> [${tx}] ${hex}\n`;
-    const r = await api("/api/raw", { tx_id: tx, rx_id: rx, hex, obd_pins: $("obdPinsSelect").value || "auto" });
+    log.textContent += `> [${tx}${lin ? " L" + lin : ""}] ${hex}\n`;
+    const r = await api("/api/raw", { tx_id: tx, rx_id: rx, lin_id: lin, hex, obd_pins: $("obdPinsSelect").value || "auto" });
     log.textContent += r.ok ? `< [${rx}] ${r.raw}\n` : `! ERROR: ${translateError(r.error)}\n`;
     log.scrollTop = log.scrollHeight;
   };
+
+  if ($("btnOtaUpload")) {
+    $("btnOtaUpload").onclick = () => {
+      const file = $("otaFileInput") && $("otaFileInput").files && $("otaFileInput").files[0];
+      if (!file) { showGlobalMsg(t("otaPickFile"), "err"); return; }
+      if (!confirm(t("otaConfirm"))) return;
+      const btn = $("btnOtaUpload");
+      const wrap = $("otaProgressWrap");
+      const fill = $("otaProgressFill");
+      const stTxt = $("otaStatusText");
+      btn.disabled = true;
+      wrap.style.display = "block";
+      fill.style.width = "0%";
+      stTxt.textContent = t("otaUploading");
+
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", "/api/ota", true);
+      xhr.setRequestHeader("Content-Type", "application/octet-stream");
+      xhr.upload.onprogress = (ev) => {
+        if (ev.lengthComputable) {
+          const pct = Math.round((ev.loaded / ev.total) * 100);
+          fill.style.width = pct + "%";
+          stTxt.textContent = `${t("otaUploading")} ${pct}%`;
+        }
+      };
+      xhr.onload = () => {
+        btn.disabled = false;
+        try {
+          const resp = JSON.parse(xhr.responseText || "{}");
+          if (xhr.status === 200 && resp.ok) {
+            fill.style.width = "100%";
+            stTxt.textContent = resp.message || t("otaDone");
+            showGlobalMsg(resp.message || t("otaDone"), "ok");
+          } else {
+            stTxt.textContent = resp.error || `HTTP ${xhr.status}`;
+            showGlobalMsg(resp.error || `HTTP ${xhr.status}`, "err");
+          }
+        } catch (_) {
+          showGlobalMsg(`HTTP ${xhr.status}`, "err");
+        }
+      };
+      xhr.onerror = () => {
+        btn.disabled = false;
+        stTxt.textContent = "Error de red durante OTA";
+        showGlobalMsg("Error de red durante OTA", "err");
+      };
+      xhr.send(file);
+    };
+  }
 
   /* ==================== 12. ARRANQUE ==================== */
   applyLang(lang);
   (async () => {
     try {
+      try {
+        const st = await api("/api/status");
+        if ($("fwVersionBadge") && st.fw_version) {
+          $("fwVersionBadge").textContent = `FW v${st.fw_version} · HW v${st.hw_rev || 3}${st.ssid ? " · " + st.ssid : ""}`;
+        }
+      } catch (_) {}
       try { dtcFailureTypes = await api("/d/DTCFailureType.gz"); } catch (_) {}
       try { ecuSuppliers = await api("/d/ECU_SUPPLIERS.gz"); } catch (_) {}
+      try { ecuFamilies = await api("/d/ECU_FAMILIES.gz"); } catch (_) {}
       try { toolTypes = await api("/d/ToolType.gz"); } catch (_) {}
       const data = await api("/api/catalog");
       catalog = data.ecus || [];

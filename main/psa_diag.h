@@ -19,9 +19,19 @@ typedef struct {
     bool connected;
     uint32_t tx_id;
     uint32_t rx_id;
+    uint8_t lin_id;
     psa_protocol_t protocol;
     bool unlocked;
 } psa_session_status_t;
+
+typedef struct {
+    bool has_voltage;
+    uint16_t voltage_mv; /* PID 01 42 (mV) */
+    bool has_rpm;
+    uint16_t rpm;        /* PID 01 0C (RPM) */
+    bool has_coolant;
+    int16_t coolant_c;   /* PID 01 05 (°C) */
+} psa_obd_basics_t;
 
 /**
  * Inicializa el motor de diagnóstico (mutex + tarea keep-alive).
@@ -36,9 +46,10 @@ const char *psa_proto_to_str(psa_protocol_t p);
 
 /**
  * Abre sesión diagnóstica con la ECU (10 03 en UDS, 10 C0 en kwp_hab, 81 en kwp_is),
- * activa el filtro hardware TWAI para rx_id y arranca el keep-alive periódico.
+ * activa el filtro hardware TWAI para rx_id, configura lin_id (0 = CAN normal, >0 = LIN sobre UDS)
+ * y arranca el keep-alive periódico.
  */
-esp_err_t psa_diag_connect(uint32_t tx_id, uint32_t rx_id, psa_protocol_t proto,
+esp_err_t psa_diag_connect(uint32_t tx_id, uint32_t rx_id, uint8_t lin_id, psa_protocol_t proto,
                            char *err_msg, size_t err_msg_len);
 
 /**
@@ -118,12 +129,18 @@ esp_err_t psa_diag_read_dtc(uint8_t *out_raw, size_t out_max, size_t *out_len,
 esp_err_t psa_diag_clear_dtc(char *err_msg, size_t err_msg_len);
 
 /**
- * Envía una petición ISO-TP cruda (bytes) a la ECU conectada (o a tx_id/rx_id indicados).
+ * Envía una petición ISO-TP cruda (bytes) a la ECU conectada (o a tx_id/rx_id/lin_id indicados).
  */
-esp_err_t psa_diag_raw_request(uint32_t tx_id, uint32_t rx_id,
+esp_err_t psa_diag_raw_request(uint32_t tx_id, uint32_t rx_id, uint8_t lin_id,
                                const uint8_t *req, size_t req_len,
                                uint8_t *resp, size_t resp_max, size_t *resp_len,
                                char *err_msg, size_t err_msg_len);
+
+/**
+ * Lee PIDs básicos OBD-II estándar (7DF -> 7E8 en pines 6/14):
+ * tensión de batería (01 42), RPM (01 0C) y temperatura de refrigerante (01 05).
+ */
+esp_err_t psa_diag_read_obd_basics(psa_obd_basics_t *out, char *err_msg, size_t err_msg_len);
 
 /* Utilidades hex y CRC16-X25 (polinomio 0x8408, init 0xFFFF, xorout 0xFFFF) */
 int psa_hex_to_bytes(const char *hex, uint8_t *out, size_t out_max);
