@@ -13,7 +13,7 @@ El firmware combinado de **LionCode (v3.1.0)** es software libre bajo licencia *
 
 ## Código fuente y oferta escrita (GPLv3, sección 6.b)
 
-- **Repositorio oficial:** https://github.com/hualde/esp32-lioncode
+- **Repositorio oficial:** https://github.com/lioncodepsa/lioncode-firmware
 - **Web oficial y página de créditos:** https://lioncodepsa.github.io/credits/
 - **Solicitud escrita del código fuente:** cualquier propietario de un equipo LionCode puede solicitar el código fuente correspondiente durante al menos tres años desde la compra escribiendo a **`lioncodepsa@proton.me`**.
 

@@ -70,6 +70,6 @@ La OTA por Wi-Fi solo acepta firmware firmado con la clave de LionCode, pero **p
 
 ## Licencia y Código Abierto (GNU GPLv3)
 Este firmware es **software libre bajo licencia GNU GPLv3** (ver [LICENSE](LICENSE), [NOTICE](NOTICE) y [CREDITS.md](CREDITS.md)).
-- **Código fuente:** https://github.com/hualde/esp32-lioncode
+- **Código fuente:** https://github.com/lioncodepsa/lioncode-firmware
 - **Oferta escrita de código fuente (GPLv3, 6.b):** puedes solicitarlo por escrito en `lioncodepsa@proton.me` durante al menos tres años desde la compra.
 - **Créditos:** basado en [PyPSADiag](https://github.com/Barracuda09/PyPSADiag) (Marc Postema) y [psa-seedkey-algorithm](https://github.com/ludwig-v/psa-seedkey-algorithm) (Ludwig V., Wouter Bokslag & Jason F.).
