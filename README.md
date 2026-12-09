@@ -50,7 +50,7 @@ Firmware autónomo en **ESP-IDF v5.3.x** para **ESP32-C3-WROOM-02** + transcepto
 
 ## Documentación adicional
 - **Web oficial y catálogo interactivo (ES / FR / EN / DE)**: https://lioncodepsa.github.io/
-- **Guía del cliente (22 páginas con fotos de pantallas y 38 modelos)**: [LionCode_Guia_Cliente.pdf](LionCode_Guia_Cliente.pdf)
+- **Guía del cliente (22 páginas con fotos de pantallas y más de 80 modelos y versiones)**: [LionCode_Guia_Cliente.pdf](LionCode_Guia_Cliente.pdf)
 - **Funcionalidades detalladas por marca y modelo**: [FUNCIONALIDADES_POR_VEHICULO.md](FUNCIONALIDADES_POR_VEHICULO.md)
 - **Hardware v3 (esquemáticos KiCad, BOM JLCPCB SMT, alimentación 12 V OBD y relé auto)**: [hardware_v3/README.md](hardware_v3/README.md)
 - **Lista de verificación pre-producción**: [README_FW.md](README_FW.md)
