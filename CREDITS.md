@@ -9,7 +9,7 @@ El firmware combinado de **LionCode (v3.1.0)** es software libre bajo licencia *
 | [PyPSADiag](https://github.com/Barracuda09/PyPSADiag) (Marc Postema / Barracuda09) | Catálogo JSON de 53 ECUs y tablas DTC/identificación empaquetadas en `storage_data/` | GNU GPLv2 o posterior (redistribuido bajo GPLv3) |
 | [psa-seedkey-algorithm](https://github.com/ludwig-v/psa-seedkey-algorithm) (Ludwig V., algoritmo original de Wouter Bokslag & Jason F.) | Port a C en `main/psa_seedkey.c` / `main/psa_seedkey.h` | GNU GPLv3 o posterior |
 | [ESP-IDF](https://github.com/espressif/esp-idf) (Espressif Systems) | SDK de compilación para ESP32-C3 | Apache License 2.0 (compatible con GPLv3) |
-| **Wikimedia Commons** (autores individuales) | 38 fotografías exteriores de referencia de vehículos en `docs/img/vehiculos/` y la Guía del Cliente | CC0 / Dominio Público / CC BY / CC BY-SA (ver [docs/img/vehiculos/CREDITOS_FOTOS.md](docs/img/vehiculos/CREDITOS_FOTOS.md)) |
+| **Wikimedia Commons** (autores individuales) | 38 fotografías de referencia de vehículos usadas en la web y en la Guía del Cliente (no forman parte del firmware) | CC0 / Dominio Público / CC BY / CC BY-SA (ver https://lioncodepsa.github.io/credits/) |
 
 ## Código fuente y oferta escrita (GPLv3, sección 6.b)
 

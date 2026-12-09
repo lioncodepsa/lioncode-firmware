@@ -46,7 +46,7 @@ Firmware autónomo en **ESP-IDF v5.3.x** para **ESP32-C3-WROOM-02** + transcepto
    ```
    *(En una placa virgen, mantén pulsado `SW2 BOOT` mientras pulsas `SW1 RST` si el USB no enumera).*
 3. Conectar el móvil/PC a la red Wi-Fi **`LionCode-XXXX`** (clave en la guía del equipo) y abrir **`http://192.168.4.1`**.
-   Para futuras actualizaciones, también puedes subir el `.bin` **firmado** directamente desde **Experto → Actualización OTA Wi-Fi** sin abrir la caja (ver «OTA firmado» en [README_FW.md](README_FW.md)).
+   Para futuras actualizaciones, también puedes subir el `.bin` **firmado** directamente desde **Experto → Actualización OTA Wi-Fi** sin abrir la caja (se genera con [scripts/sign_ota.py](scripts/sign_ota.py) y la clave privada de LionCode, que no está en el repositorio).
 
 ### Instalar tu propia versión modificada (GPLv3)
 La OTA por Wi-Fi solo acepta firmware firmado con la clave de LionCode, pero **por USB-C se puede grabar cualquier firmware**, sin secure boot ni bloqueos:
@@ -63,10 +63,7 @@ La OTA por Wi-Fi solo acepta firmware firmado con la clave de LionCode, pero **p
 
 ## Documentación adicional
 - **Web oficial y catálogo interactivo (ES / FR / EN / DE)**: https://lioncodepsa.github.io/
-- **Guía del cliente (22 páginas con fotos de pantallas y más de 80 modelos y versiones)**: [LionCode_Guia_Cliente.pdf](LionCode_Guia_Cliente.pdf)
-- **Funcionalidades detalladas por marca y modelo**: [FUNCIONALIDADES_POR_VEHICULO.md](FUNCIONALIDADES_POR_VEHICULO.md)
-- **Hardware v3 (esquemáticos KiCad, BOM JLCPCB SMT, alimentación 12 V OBD y relé auto)**: [hardware_v3/README.md](hardware_v3/README.md)
-- **Lista de verificación pre-producción**: [README_FW.md](README_FW.md)
+- **Guía del cliente (PDF)**: https://lioncodepsa.github.io/docs/LionCode_Guia_Cliente.pdf
 
 ## Licencia y Código Abierto (GNU GPLv3)
 Este firmware es **software libre bajo licencia GNU GPLv3** (ver [LICENSE](LICENSE), [NOTICE](NOTICE) y [CREDITS.md](CREDITS.md)).
