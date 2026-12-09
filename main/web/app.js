@@ -124,6 +124,15 @@
       otaConfirm: "¿Instalar este firmware por Wi-Fi? El dispositivo se reiniciará al terminar.",
       otaUploading: "Subiendo firmware...",
       otaDone: "Firmware instalado. Reiniciando LionCode...",
+      themeTitle: "Estética · Paleta Peugeot Sport",
+      themeDesc: "Desliza para alternar de forma sutil entre las tres paletas Peugeot Sport (guardado automáticamente en este navegador).",
+      themeFusionName: "Fusión PSA",
+      themePseDesc: "Carbón selenio + acento Kryptonite",
+      themeFusionDesc: "Carbón + azul motorsport y micro-trazo",
+      themeHeritageDesc: "Azul Peugeot Talbot Sport 4 bandas",
+      themeTagPse: "PSE · 9X8 (Kryptonite)",
+      themeTagFusion: "Fusión PSA Sport",
+      themeTagHeritage: "Heritage · Peugeot Talbot Sport",
       csvNeedEcu: "Para cargar esta copia, abre primero la centralita destino (ej. BSI2010, NAC, IVI).",
       lowBatteryWarn: "⚠️ Batería baja ({v} V): usa mantenedor o carga antes de telecodificar.",
       engineRunningWarn: "⚠️ Motor en marcha ({rpm} rpm): apágalo y deja solo el contacto ON.",
@@ -289,6 +298,15 @@
       otaConfirm: "Install this firmware over Wi-Fi? LionCode will reboot automatically.",
       otaUploading: "Uploading firmware...",
       otaDone: "Firmware installed. Rebooting LionCode...",
+      themeTitle: "Appearance · Peugeot Sport Palette",
+      themeDesc: "Slide to switch subtly between all three Peugeot Sport palettes (saved automatically in this browser).",
+      themeFusionName: "PSA Fusion",
+      themePseDesc: "Selenium carbon + Kryptonite accent",
+      themeFusionDesc: "Carbon + motorsport blue & micro-stripe",
+      themeHeritageDesc: "Classic Peugeot Talbot Sport 4-band",
+      themeTagPse: "PSE · 9X8 (Kryptonite)",
+      themeTagFusion: "PSA Sport Fusion",
+      themeTagHeritage: "Heritage · Peugeot Talbot Sport",
       csvNeedEcu: "To load this backup, open the target module first (e.g. BSI2010, NAC, IVI).",
       lowBatteryWarn: "⚠️ Low battery ({v} V): connect a charger before telecoding.",
       engineRunningWarn: "⚠️ Engine running ({rpm} rpm): stop engine and leave ignition ON.",
@@ -451,6 +469,15 @@
       otaConfirm: "Installer ce firmware par Wi-Fi ? LionCode redémarrera automatiquement.",
       otaUploading: "Envoi du firmware...",
       otaDone: "Firmware installé. Redémarrage de LionCode...",
+      themeTitle: "Esthétique · Palette Peugeot Sport",
+      themeDesc: "Faites glisser pour basculer subtilement entre les trois palettes Peugeot Sport (enregistré automatiquement).",
+      themeFusionName: "Fusion PSA",
+      themePseDesc: "Carbone sélénium + accent Kryptonite",
+      themeFusionDesc: "Carbone + bleu motorsport et micro-bande",
+      themeHeritageDesc: "Peugeot Talbot Sport 4 bandes",
+      themeTagPse: "PSE · 9X8 (Kryptonite)",
+      themeTagFusion: "Fusion PSA Sport",
+      themeTagHeritage: "Héritage · Peugeot Talbot Sport",
       csvNeedEcu: "Pour charger cette sauvegarde, ouvrez d'abord le calculateur cible (ex. BSI2010, NAC, IVI).",
       lowBatteryWarn: "⚠️ Batterie faible ({v} V) : branchez un chargeur avant de télécoder.",
       engineRunningWarn: "⚠️ Moteur tournant ({rpm} tr/min) : coupez le moteur et laissez le contact ON.",
@@ -613,6 +640,15 @@
       otaConfirm: "Diese Firmware per WLAN installieren? LionCode startet danach neu.",
       otaUploading: "Lade Firmware hoch...",
       otaDone: "Firmware installiert. LionCode startet neu...",
+      themeTitle: "Optik · Peugeot Sport Farbpalette",
+      themeDesc: "Schieberegler zum dezenten Wechsel zwischen den drei Peugeot-Sport-Paletten (wird automatisch gespeichert).",
+      themeFusionName: "PSA Fusion",
+      themePseDesc: "Selen-Carbon + Kryptonite-Akzent",
+      themeFusionDesc: "Carbon + Motorsport-Blau & Mikro-Streifen",
+      themeHeritageDesc: "Klassisch Peugeot Talbot Sport 4-Band",
+      themeTagPse: "PSE · 9X8 (Kryptonite)",
+      themeTagFusion: "PSA Sport Fusion",
+      themeTagHeritage: "Heritage · Peugeot Talbot Sport",
       csvNeedEcu: "Zum Laden dieses Backups zuerst das Ziel-Steuergerät öffnen (z. B. BSI2010, NAC, IVI).",
       lowBatteryWarn: "⚠️ Batteriespannung niedrig ({v} V): vor dem Codieren Ladegerät anschließen.",
       engineRunningWarn: "⚠️ Motor läuft ({rpm} U/min): Motor abstellen, Zündung EIN lassen.",
@@ -2914,6 +2950,7 @@
     renderExpertSelect($("expertSearch").value);
     if (currentMeta) $("wsEcuTitle").textContent = ecuLabel(currentMeta);
     updateStatusBadge();
+    if (typeof updateThemeUI === "function") updateThemeUI();
   }
 
   /* ==================== 11. EVENTOS ==================== */
@@ -3127,8 +3164,53 @@
     };
   }
 
-  /* ==================== 12. ARRANQUE ==================== */
+  /* ==================== 12. SELECTOR DE PALETA PEUGEOT SPORT ==================== */
+  const PSA_THEMES = ["pse", "fusion", "heritage"];
+  const PSA_META_COLORS = { pse: "#0b0d10", fusion: "#0b0e13", heritage: "#080d17" };
+  let currentTheme = (function () {
+    try {
+      const p = new URLSearchParams(window.location.search).get("theme");
+      const saved = p || localStorage.getItem("lioncode_theme") || document.documentElement.dataset.theme || "fusion";
+      return PSA_THEMES.includes(saved) ? saved : "fusion";
+    } catch (_) {
+      return "fusion";
+    }
+  })();
+
+  function updateThemeUI() {
+    const idx = Math.max(0, PSA_THEMES.indexOf(currentTheme));
+    document.documentElement.dataset.theme = currentTheme;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", PSA_META_COLORS[currentTheme] || "#0b0e13");
+    document.querySelectorAll("[data-psa-range]").forEach(r => { r.value = String(idx); });
+    document.querySelectorAll("[data-theme-pick]").forEach(b => {
+      b.classList.toggle("active", Number(b.dataset.themePick) === idx);
+    });
+    const lbl = $("themeActiveLabel");
+    if (lbl) {
+      const key = currentTheme === "pse" ? "themeTagPse" : currentTheme === "heritage" ? "themeTagHeritage" : "themeTagFusion";
+      lbl.textContent = t(key);
+    }
+  }
+
+  function setThemeByIndex(idx) {
+    const clamped = Math.max(0, Math.min(PSA_THEMES.length - 1, Number(idx) || 0));
+    currentTheme = PSA_THEMES[clamped];
+    try { localStorage.setItem("lioncode_theme", currentTheme); } catch (_) {}
+    updateThemeUI();
+  }
+
+  document.querySelectorAll("[data-psa-range]").forEach(r => {
+    r.addEventListener("input", () => setThemeByIndex(r.value));
+    r.addEventListener("change", () => setThemeByIndex(r.value));
+  });
+  document.querySelectorAll("[data-theme-pick]").forEach(b => {
+    b.addEventListener("click", () => setThemeByIndex(b.dataset.themePick));
+  });
+
+  /* ==================== 13. ARRANQUE ==================== */
   applyLang(lang);
+  updateThemeUI();
   (async () => {
     try {
       try {
