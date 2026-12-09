@@ -9,3 +9,7 @@ __pycache__/
 ~*
 _autosave-*
 _fitcheck.*
+
+# Binarios de Freerouting (se descargan aparte) y copias de seguridad locales
+hardware_v3/freerouting*
+*_backup_*/
