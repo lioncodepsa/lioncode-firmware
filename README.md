@@ -2,71 +2,74 @@
 
 # LionCode v3.1.0 — Standalone WebServer (53 ECUs)
 
-Firmware autónomo en **ESP-IDF v5.3.x** para **ESP32-C3-WROOM-02** + transceptor CAN automotriz **TJA1051T/3** (Hardware v3; compatible también con Hardware v2 **SN65HVD230** poniendo `#define HW_REV_V3 0`) que permite diagnosticar y telecodificar vehículos **PSA / Stellantis** directamente desde el navegador del móvil o PC, sin instalar software ni depender de un portátil.
+Standalone firmware built with **ESP-IDF v5.3.x** for the **ESP32-C3-WROOM-02** + **TJA1051T/3** automotive CAN transceiver (Hardware v3; Hardware v2 with the **SN65HVD230** is also supported by setting `#define HW_REV_V3 0`). It lets you diagnose and code **PSA / Stellantis** vehicles straight from a phone or PC browser, with no software to install and no laptop required.
 
-> 🌐 **Web oficial, comprobador VIN y catálogo interactivo (ES / FR / EN / DE):** https://lioncodepsa.github.io/
+> 🌐 **Official website, VIN checker and interactive catalog (ES / FR / EN / DE):** https://lioncodepsa.github.io/
 
-## Características (v3.1.0)
-- **Catálogo completo de PyPSADiag (53 ECUs + tablas DTC e Identificación)** empaquetado en `.json.gz` dentro de la partición SPIFFS (`~268 KB / 768 KB`, servido con `Content-Encoding: gzip` sin descomprimir en RAM).
-- **3 protocolos PSA + direccionamiento extendido LIN**: `uds` (AEE2010 / NEA2020), `kwp_hab`, `kwp_is` (AEE2004) y soporte ISO-TP Extended Addressing (`lin_id`) para las 3 unidades `[LIN]` (`EMF_DGT_UDS_GP`, `BECB_GEN4`, `VCI`).
-- **ISO-TP completo** (Single Frame y Multi-Frame con Flow Control + manejo automático de `7F xx 78`) + lectura rápida **OBD-II** (voltaje de batería 12 V, RPM y temperatura de refrigerante).
-- **Seed-Key PSA** nativo en C (`main/psa_seedkey.c`) + trazabilidad automática `2E 29 01 FD 00 00 00 01 01 01` + **Keep-Alive** en segundo plano.
-- **Actualización OTA Wi-Fi con rollback seguro**: tabla de particiones dual (`ota_0` / `ota_1`, `1,56 MB` cada una) y confirmación automática de arranque válido.
-- **Interfaz web embebida** (`http://192.168.4.1`, red Wi-Fi única **`LionCode-XXXX`**, ES / EN / FR / DE):
-  - **Detectar vehículo**: lee VIN, arquitectura, bus OBD, sondea pantallas `NAC / RCC / IVI` y permite comprobar batería 12 V / OBD-II.
-  - **Escaneo rápido ampliado** (BSI, Motor, ESP90/MK100, Dirección, Sensores G5/G6 y pantallas NAC/RCC/IVI).
-  - **Asistentes guiados paso a paso**: activar **Apple CarPlay / Android Auto**, **cámara trasera**, **casar pantalla NAC/RCC/IVI con VIN**, salir de **Modo Eco**, registrar **batería 12 V**, reset **SCR / AdBlue**, **Stop & Start** y casar radio **RD4 / RD45**.
-  - **Telecodificación visual segura** con vista de diferencias antes de grabar y **copia de seguridad automática y restauración**.
-  - **Consola Raw ISO-TP** (con soporte opcional de `LIN ID`) y carga de firmware **OTA `.bin`**.
+## Features (v3.1.0)
+- **Full PyPSADiag catalog (53 ECUs + DTC and identification tables)** packed as `.json.gz` in the SPIFFS partition (`~268 KB / 768 KB`, served with `Content-Encoding: gzip` without decompressing into RAM).
+- **3 PSA protocols + LIN extended addressing**: `uds` (AEE2010 / NEA2020), `kwp_hab`, `kwp_is` (AEE2004), plus ISO-TP Extended Addressing (`lin_id`) for the 3 `[LIN]` units (`EMF_DGT_UDS_GP`, `BECB_GEN4`, `VCI`).
+- **Full ISO-TP** (Single Frame and Multi-Frame with Flow Control + automatic handling of `7F xx 78`) + quick **OBD-II** readout (12 V battery voltage, RPM and coolant temperature).
+- **Native PSA Seed-Key** in C (`main/psa_seedkey.c`) + automatic traceability write `2E 29 01 FD 00 00 00 01 01 01` + background **Keep-Alive**.
+- **Wi-Fi OTA updates with safe rollback**: dual partition table (`ota_0` / `ota_1`, `1.56 MB` each) and automatic confirmation of a valid boot. Only firmware signed with the LionCode key is accepted over the air (ECDSA P-256).
+- **Embedded web interface** (`http://192.168.4.1`, unique Wi-Fi network **`LionCode-XXXX`**, ES / EN / FR / DE):
+  - **Vehicle detection**: reads the VIN, architecture and OBD bus, probes `NAC / RCC / IVI` head units and checks the 12 V battery / OBD-II.
+  - **Extended quick scan** (BSI, engine, ESP90/MK100, steering, G5/G6 sensors and NAC/RCC/IVI head units).
+  - **Step-by-step guided wizards**: enable **Apple CarPlay / Android Auto**, **rear camera**, **VIN-pair a NAC/RCC/IVI head unit**, exit **Eco Mode**, register a **12 V battery**, **SCR / AdBlue** reset, **Start&Stop** and VIN-pair **RD4 / RD45** radios.
+  - **Safe visual coding** with a diff view before writing, plus **automatic backup and restore** (mandatory before every write, both in Expert Mode and in the wizards).
+  - **Raw ISO-TP console** (with optional `LIN ID` support) and **OTA `.bin`** firmware upload.
 
-## Hardware v3 (ESP32-C3 + TJA1051T/3 + Relé OBD automático)
-| Señal | GPIO ESP32-C3 | Notas |
+## Hardware v3 (ESP32-C3 + TJA1051T/3 + automatic OBD relay)
+| Signal | ESP32-C3 GPIO | Notes |
 | :--- | :--- | :--- |
-| CAN TX | **4** | Al `TXD` del `TJA1051T/3` (`VIO = 3,3 V`) |
-| CAN RX | **5** | Al `RXD` del `TJA1051T/3` |
-| Relé OBD (`K1`) | **6** | `0` = pines **6/14** (`NEA2020`, reposo) · `1` = pines **3/8** (`AEE2004`/`AEE2010`) |
-| LED estado (`LED2`) | **7** | Latido (AP listo), fijo (ECU conectada), parpadeo rápido (OTA) |
-| USB-C nativo (`D-`/`D+`) | **18 / 19** | USB Serial/JTAG para flasheo y consola (sin CH340) |
-| Velocidad CAN | **500 kbps** | CAN-DIAG PSA (`JP1` 120 Ω abierto en vehículo, cerrado solo en banco) |
+| CAN TX | **4** | To `TXD` on the `TJA1051T/3` (`VIO = 3.3 V`) |
+| CAN RX | **5** | To `RXD` on the `TJA1051T/3` |
+| OBD relay (`K1`) | **6** | `0` = pins **6/14** (`NEA2020`, idle) · `1` = pins **3/8** (`AEE2004`/`AEE2010`) |
+| Status LED (`LED2`) | **7** | Heartbeat (AP ready), steady (ECU connected), fast blink (OTA) |
+| Native USB-C (`D-`/`D+`) | **18 / 19** | USB Serial/JTAG for flashing and console (no CH340) |
+| CAN bitrate | **500 kbps** | PSA CAN-DIAG (`JP1` 120 Ω open in the vehicle, closed only on the bench) |
 
-> *Compatibilidad Hardware v2 (`SN65HVD230` + conmutador manual DPDT):* cambia `#define HW_REV_V3 0` en `main/main.c` (CAN en `GPIO 18/19`) y comenta `CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y` en `sdkconfig.defaults`.
+> *Hardware v2 compatibility (`SN65HVD230` + manual DPDT switch):* set `#define HW_REV_V3 0` in `main/main.c` (CAN on `GPIO 18/19`) and comment out `CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y` in `sdkconfig.defaults`.
 
-## Compilación y flasheo (ESP-IDF v5.3.x)
+## Building and flashing (ESP-IDF v5.3.x)
 
-> ⚠️ **Seguridad Hardware v3:** **No conectes el puerto USB-C a un PC con el equipo enchufado a la toma OBD del coche.** El USB sirve solo para programar el equipo fuera del vehículo: el GND del USB y el del OBD son el mismo (sin aislamiento galvánico).
+> ⚠️ **Hardware v3 safety:** **Never connect the USB-C port to a PC while the device is plugged into the car's OBD socket.** USB is only for programming the device outside the vehicle: USB ground and OBD ground are the same (no galvanic isolation).
 
-1. Empaquetar las 53 ECUs de `../PyPSADiag` (ya generado en `storage_data/`, repetir solo si actualizas PyPSADiag):
+1. Pack the 53 ECUs from `../PyPSADiag` (already generated in `storage_data/`; only repeat this if you update PyPSADiag):
    ```bash
    python3 scripts/pack_ecus.py
    ```
-2. Compilar y flashear por USB-C (flashea bootloader, firmware e imagen SPIFFS):
+2. Build and flash over USB-C (flashes the bootloader, firmware and SPIFFS image):
    ```bash
    idf.py set-target esp32c3
    idf.py build flash monitor
    ```
-   *(En una placa virgen, mantén pulsado `SW2 BOOT` mientras pulsas `SW1 RST` si el USB no enumera).*
-3. Conectar el móvil/PC a la red Wi-Fi **`LionCode-XXXX`** (clave en la guía del equipo) y abrir **`http://192.168.4.1`**.
-   Para futuras actualizaciones, también puedes subir el `.bin` **firmado** directamente desde **Experto → Actualización OTA Wi-Fi** sin abrir la caja (se genera con [scripts/sign_ota.py](scripts/sign_ota.py) y la clave privada de LionCode, que no está en el repositorio).
+   *(On a blank board, hold `SW2 BOOT` while pressing `SW1 RST` if USB does not enumerate.)*
+3. Connect your phone/PC to the **`LionCode-XXXX`** Wi-Fi network (the password is on the card in the box) and open **`http://192.168.4.1`**.
+   Future updates can also be uploaded as a **signed** `.bin` from **Expert → Wi-Fi OTA update** without opening the case (it is produced with [scripts/sign_ota.py](scripts/sign_ota.py) and the LionCode private key, which is not in this repository).
 
-### Instalar tu propia versión modificada (GPLv3)
-La OTA por Wi-Fi solo acepta firmware firmado con la clave de LionCode, pero **por USB-C se puede grabar cualquier firmware**, sin secure boot ni bloqueos:
+### Installing your own modified version (GPLv3)
+Wi-Fi OTA only accepts firmware signed with the LionCode key, but **any firmware can be flashed over USB-C** — there is no secure boot and no lock:
 
-1. Desenchufa el equipo del coche, abre la caja y conecta el USB-C de la placa al PC (nunca con el equipo en la toma OBD).
-2. Compila y graba tu versión con `idf.py build flash` (pasos 1–2 de arriba).
-3. *(Opcional)* Para seguir actualizando **tu** versión por Wi-Fi, crea tu propia clave y sustituye la pública en [main/ota_pubkey.h](main/ota_pubkey.h); después vuelve a grabar por USB-C una vez:
+1. Unplug the device from the car, open the case and connect the board's USB-C port to your PC (never while the device is in the OBD socket).
+2. Build and flash your version with `idf.py build flash` (steps 1–2 above).
+3. *(Optional)* To keep updating **your** version over Wi-Fi, create your own key and replace the public key in [main/ota_pubkey.h](main/ota_pubkey.h), then flash over USB-C once more:
    ```bash
-   openssl ecparam -name prime256v1 -genkey -noout -out mi_clave_ota.pem
-   openssl ec -in mi_clave_ota.pem -pubout          # copia este bloque en main/ota_pubkey.h
-   python scripts/sign_ota.py build/esp32_psa_diag.bin --key mi_clave_ota.pem
+   openssl ecparam -name prime256v1 -genkey -noout -out my_ota_key.pem
+   openssl ec -in my_ota_key.pem -pubout          # paste this block into main/ota_pubkey.h
+   python scripts/sign_ota.py build/esp32_psa_diag.bin --key my_ota_key.pem
    ```
-   A partir de ahí el equipo solo aceptará por Wi-Fi el firmware firmado con tu clave.
+   From then on, the device will only accept Wi-Fi firmware signed with your key.
 
-## Documentación adicional
-- **Web oficial y catálogo interactivo (ES / FR / EN / DE)**: https://lioncodepsa.github.io/
-- **Guía del cliente (PDF)**: https://lioncodepsa.github.io/docs/LionCode_Guia_Cliente.pdf
+## More documentation
+- **Official website and interactive catalog (ES / FR / EN / DE)**: https://lioncodepsa.github.io/
+- **Customer guide (PDF, Spanish)**: https://lioncodepsa.github.io/docs/LionCode_Guia_Cliente.pdf
 
-## Licencia y Código Abierto (GNU GPLv3)
-Este firmware es **software libre bajo licencia GNU GPLv3** (ver [LICENSE](LICENSE), [NOTICE](NOTICE) y [CREDITS.md](CREDITS.md)).
-- **Código fuente:** https://github.com/lioncodepsa/lioncode-firmware
-- **Oferta escrita de código fuente (GPLv3, 6.b):** puedes solicitarlo por escrito en `lioncodepsa@proton.me` durante al menos tres años desde la compra.
-- **Créditos:** basado en [PyPSADiag](https://github.com/Barracuda09/PyPSADiag) (Marc Postema) y [psa-seedkey-algorithm](https://github.com/ludwig-v/psa-seedkey-algorithm) (Ludwig V., Wouter Bokslag & Jason F.).
+## License and open source (GNU GPLv3)
+This firmware is **free software licensed under the GNU GPLv3** (see [LICENSE](LICENSE), [NOTICE](NOTICE) and [CREDITS.md](CREDITS.md)).
+- **Source code:** https://github.com/lioncodepsa/lioncode-firmware
+- **Written offer for source code (GPLv3, section 6.b):** you can request it in writing at `lioncodepsa@proton.me` for at least three years from purchase.
+- **Credits:** based on [PyPSADiag](https://github.com/Barracuda09/PyPSADiag) (Marc Postema) and [psa-seedkey-algorithm](https://github.com/ludwig-v/psa-seedkey-algorithm) (Ludwig V., Wouter Bokslag & Jason F.).
+
+## Trademarks
+Peugeot, Citroën, DS, Opel, Vauxhall, Toyota, Fiat, Stellantis, Apple CarPlay and Android Auto are registered trademarks of their respective owners. LionCode is an independent product, not affiliated with or endorsed by Stellantis N.V. or any of these brands.
