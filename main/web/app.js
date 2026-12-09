@@ -56,7 +56,7 @@
       expertEcuTitle: "Selector técnico completo (53 ECUs)",
       searchEcu: "Buscar código técnico / familia",
       ecuLabel: "Centralita técnica",
-      obdPins: "Pines OBD (Hardware v3)",
+      obdPins: "Pines OBD",
       pinsAuto: "Auto (3/8 ↔ 6/14)",
       openInWorkspace: "Abrir esta centralita",
       restoreBackup: "Cargar Backup JSON",
@@ -221,7 +221,7 @@
       expertEcuTitle: "Full technical selector (53 ECUs)",
       searchEcu: "Search technical code / family",
       ecuLabel: "Technical module",
-      obdPins: "OBD Pins (Hardware v3)",
+      obdPins: "OBD pins",
       pinsAuto: "Auto (3/8 ↔ 6/14)",
       openInWorkspace: "Open this module",
       restoreBackup: "Load Backup JSON",
@@ -383,7 +383,7 @@
       expertEcuTitle: "Sélecteur technique complet (53 ECUs)",
       searchEcu: "Rechercher code technique / famille",
       ecuLabel: "Calculateur technique",
-      obdPins: "Broches OBD (Hardware v3)",
+      obdPins: "Broches OBD",
       pinsAuto: "Auto (3/8 ↔ 6/14)",
       openInWorkspace: "Ouvrir ce calculateur",
       restoreBackup: "Charger sauvegarde JSON",
@@ -545,7 +545,7 @@
       expertEcuTitle: "Vollständige Technik-Auswahl (53 ECUs)",
       searchEcu: "Technik-Code / Familie suchen",
       ecuLabel: "Technisches Steuergerät",
-      obdPins: "OBD-Pins (Hardware v3)",
+      obdPins: "OBD-Pins",
       pinsAuto: "Auto (3/8 ↔ 6/14)",
       openInWorkspace: "Steuergerät öffnen",
       restoreBackup: "Backup JSON laden",
@@ -3099,7 +3099,7 @@
       try {
         const st = await api("/api/status");
         if ($("fwVersionBadge") && st.fw_version) {
-          $("fwVersionBadge").textContent = `FW v${st.fw_version} · HW v${st.hw_rev || 3}${st.ssid ? " · " + st.ssid : ""}`;
+          $("fwVersionBadge").textContent = `LionCode ${st.fw_version}${st.ssid ? " · " + st.ssid : ""}`;
         }
       } catch (_) {}
       try { dtcFailureTypes = await api("/d/DTCFailureType.gz"); } catch (_) {}
