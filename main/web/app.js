@@ -99,6 +99,7 @@
       execute: "Ejecutar ahora",
       doNotTurnOff: "No apagues el contacto ni desconectes el Wi-Fi durante el proceso.",
       backupSavedAuto: "Copia de seguridad guardada. Ya puedes grabar con seguridad.",
+      wizAutoBackup: "Al confirmar se guarda automáticamente una copia de seguridad de la configuración actual.",
       backupFailed: "No se pudo crear la copia de seguridad ({e}). No se ha escrito nada en la centralita.",
       downloadBackupFirst: "1. Descargar Backup (recomendado)",
       confirmWriteNow: "Confirmar y escribir en ECU",
@@ -263,6 +264,7 @@
       execute: "Run now",
       doNotTurnOff: "Do not turn off ignition or disconnect Wi-Fi while running.",
       backupSavedAuto: "Backup saved. You can now write safely.",
+      wizAutoBackup: "When you confirm, a backup of the current configuration is saved automatically.",
       backupFailed: "Could not create the backup ({e}). Nothing has been written to the module.",
       downloadBackupFirst: "1. Download Backup (recommended)",
       confirmWriteNow: "Confirm & write to ECU",
@@ -424,6 +426,7 @@
       execute: "Exécuter",
       doNotTurnOff: "Ne coupez pas le contact et ne quittez pas le Wi-Fi pendant l'opération.",
       backupSavedAuto: "Sauvegarde enregistrée. Écriture prête.",
+      wizAutoBackup: "À la confirmation, une sauvegarde de la configuration actuelle est enregistrée automatiquement.",
       backupFailed: "Impossible de créer la sauvegarde ({e}). Rien n'a été écrit dans le calculateur.",
       downloadBackupFirst: "1. Télécharger la sauvegarde",
       confirmWriteNow: "Confirmer et écrire",
@@ -585,6 +588,7 @@
       execute: "Jetzt ausführen",
       doNotTurnOff: "Zündung nicht ausschalten und WLAN nicht trennen.",
       backupSavedAuto: "Backup gesichert. Schreiben ist freigegeben.",
+      wizAutoBackup: "Beim Bestätigen wird automatisch ein Backup der aktuellen Konfiguration gespeichert.",
       backupFailed: "Backup konnte nicht erstellt werden ({e}). Es wurde nichts ins Steuergerät geschrieben.",
       downloadBackupFirst: "1. Backup herunterladen",
       confirmWriteNow: "Bestätigen & schreiben",
@@ -1481,6 +1485,7 @@
   function startRadioVinWizard() {
     let radioModel = "RD45";
     let currentRadioVin = "";
+    let currentRadioHex = "";
 
     function step1() {
       openWizard({
@@ -1521,7 +1526,8 @@
         return;
       }
       const zr = await api("/api/read_zone", { zone });
-      currentRadioVin = zr.ok ? hexToAscii(zr.data || "") : "";
+      currentRadioHex = zr.ok ? (zr.data || "") : "";
+      currentRadioVin = currentRadioHex ? hexToAscii(currentRadioHex) : "";
       step3(zone);
     }
 
@@ -1536,6 +1542,7 @@
             <input id="wizVinInp" type="text" maxlength="17" value="${prefill}" placeholder="VF3..." style="font-family:monospace;text-transform:uppercase;" />
           </div>
           <p id="wizVinErr" class="muted" style="font-size:12px;"></p>
+          <div class="warn-box">${t("wizAutoBackup")}</div>
         `,
         buttons: [
           { label: t("cancel"), onClick: async () => { await api("/api/disconnect", {}); closeWizard(); } },
@@ -1548,6 +1555,7 @@
                 $("wizVinErr").style.color = "#fca5a5";
                 return;
               }
+              if (!wizardBackupOrAbort(t("mRadioTitle"), radioModel, { [zone]: currentRadioHex }, "kwp_hab")) return;
               await step4(zone, v);
             }
           },
@@ -1584,16 +1592,42 @@
     ]},
   };
 
-  function saveQuickWizardBackup(ecuId, zonesMap) {
+  /* Copia de seguridad obligatoria antes de que un asistente escriba (igual que el Modo Experto):
+     descarga el archivo y deja otra copia en el navegador. Lanza un error si falta el valor
+     original de alguna zona que se va a escribir; en ese caso el asistente no escribe. */
+  function saveQuickWizardBackup(ecuId, zonesMap, protocol = "uds") {
+    const zones = {};
+    for (const [z, hex] of Object.entries(zonesMap || {})) {
+      const h = String(hex || "").trim().toUpperCase();
+      if (!h || !/^[0-9A-F]+$/.test(h) || h.length % 2) throw new Error("sin valor original de " + z);
+      zones[z] = h;
+    }
+    if (!Object.keys(zones).length) throw new Error("copia vacía");
     const payload = {
-      ecu: ecuId, protocol: "uds", vin: detectedCar ? detectedCar.vin : "",
-      timestamp: new Date().toISOString(), zones: zonesMap,
+      ecu: ecuId, protocol, vin: detectedCar ? detectedCar.vin : "",
+      timestamp: new Date().toISOString(), zones,
     };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const json = JSON.stringify(payload, null, 2);
+    try { localStorage.setItem("lioncode_last_backup_" + ecuId, json); } catch (_) {}
+    const blob = new Blob([json], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = `backup_${ecuId}_wizard_${Date.now()}.json`;
     a.click();
+    return true;
+  }
+
+  /* Hace la copia; si falla, muestra el motivo, desconecta y devuelve false (no se escribe nada). */
+  function wizardBackupOrAbort(title, ecuId, zonesMap, protocol) {
+    try { return saveQuickWizardBackup(ecuId, zonesMap, protocol); }
+    catch (e) {
+      openWizard({
+        title, step: 3, total: 4,
+        bodyHtml: `<div class="step-log"><div class="step-line err">✕ ${t("backupFailed", { e: e.message })}</div></div>`,
+        buttons: [{ label: t("close"), onClick: async () => { await api("/api/disconnect", {}); closeWizard(); } }],
+      });
+      return false;
+    }
   }
 
   // Asistente 6: Activar Apple CarPlay y Android Auto (NAC / RCC / IVI)
@@ -1700,14 +1734,16 @@
             <label class="check-item"><input type="checkbox" id="chkAa" ${aaOn ? "checked" : ""}> <span><b>Android Auto</b> (actualmente: ${aaOn ? "Activado" : "Desactivado"})</span></label>
             ${model === "IVI" ? `<label class="check-item"><input type="checkbox" id="chkIviWifi" ${iviWifi ? "checked" : ""}> <span>Habilitar conexión inalámbrica (USB + Wi-Fi)</span></label>` : ""}
           </div>
-          <div class="warn-box">Descarga el backup antes de confirmar. Al finalizar podrás reiniciar la pantalla.</div>
+          <div class="warn-box">${t("wizAutoBackup")} Al finalizar podrás reiniciar la pantalla.</div>
         `,
         buttons: [
           { label: t("cancel"), onClick: async () => { await api("/api/disconnect", {}); closeWizard(); } },
-          { label: t("downloadBackupFirst"), cls: "accent", onClick: () => saveQuickWizardBackup(model, zData) },
           {
             label: t("confirmWriteNow"), cls: "danger",
-            onClick: () => step4($("chkCp").checked, $("chkAa").checked, model === "IVI" ? $("chkIviWifi").checked : false)
+            onClick: () => {
+              if (!wizardBackupOrAbort(t("mCarplayTitle"), model, zData)) return;
+              step4($("chkCp").checked, $("chkAa").checked, model === "IVI" ? $("chkIviWifi").checked : false);
+            }
           },
         ],
       });
@@ -1858,12 +1894,14 @@
           <div class="check-list">
             <label class="check-item"><input type="checkbox" id="chkCamOn" checked> <span><b>Activar cámara de marcha atrás</b></span></label>
           </div>
-          <div class="warn-box">Descarga el backup antes de escribir. Recuerda activar también la presencia de cámara en BSI si haces retrofit completo.</div>
+          <div class="warn-box">${t("wizAutoBackup")} Recuerda activar también la presencia de cámara en BSI si haces retrofit completo.</div>
         `,
         buttons: [
           { label: t("cancel"), onClick: async () => { await api("/api/disconnect", {}); closeWizard(); } },
-          { label: t("downloadBackupFirst"), cls: "accent", onClick: () => saveQuickWizardBackup(model, { [zone]: origHex }) },
-          { label: t("confirmWriteNow"), cls: "danger", onClick: () => step4($("chkCamOn").checked) },
+          { label: t("confirmWriteNow"), cls: "danger", onClick: () => {
+            if (!wizardBackupOrAbort(t("mCamTitle"), model, { [zone]: origHex })) return;
+            step4($("chkCamOn").checked);
+          } },
         ],
       });
     }
@@ -1966,10 +2004,10 @@
             <input id="svVinInp" type="text" maxlength="17" value="${prefill}" placeholder="VF3..." style="font-family:monospace;text-transform:uppercase;" />
           </div>
           <p id="svVinErr" class="muted" style="font-size:12px;"></p>
+          <div class="warn-box">${t("wizAutoBackup")}</div>
         `,
         buttons: [
           { label: t("cancel"), onClick: async () => { await api("/api/disconnect", {}); closeWizard(); } },
-          { label: t("downloadBackupFirst"), cls: "accent", onClick: () => saveQuickWizardBackup(model, { F190: origHex }) },
           {
             label: t("confirmWriteNow"), cls: "danger",
             onClick: async () => {
@@ -1979,6 +2017,7 @@
                 $("svVinErr").style.color = "#fca5a5";
                 return;
               }
+              if (!wizardBackupOrAbort(t("mScreenVinTitle"), model, { F190: origHex })) return;
               await step4(v);
             }
           },
