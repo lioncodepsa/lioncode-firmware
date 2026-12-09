@@ -16,7 +16,7 @@ Firmware autónomo en **ESP-IDF v5.3.x** para **ESP32-C3-WROOM-02** + transcepto
   - **Detectar vehículo**: lee VIN, arquitectura, bus OBD, sondea pantallas `NAC / RCC / IVI` y permite comprobar batería 12 V / OBD-II.
   - **Escaneo rápido ampliado** (BSI, Motor, ESP90/MK100, Dirección, Sensores G5/G6 y pantallas NAC/RCC/IVI).
   - **Asistentes guiados paso a paso**: activar **Apple CarPlay / Android Auto**, **cámara trasera**, **casar pantalla NAC/RCC/IVI con VIN**, salir de **Modo Eco**, registrar **batería 12 V**, reset **SCR / AdBlue**, **Stop & Start** y casar radio **RD4 / RD45**.
-  - **Telecodificación visual segura** con vista de diferencias antes de grabar y **Backup / Restauración en JSON y CSV compatible con PyPSADiag**.
+  - **Telecodificación visual segura** con vista de diferencias antes de grabar y **copia de seguridad automática y restauración**.
   - **Consola Raw ISO-TP** (con soporte opcional de `LIN ID`) y carga de firmware **OTA `.bin`**.
 
 ## Hardware v3 (ESP32-C3 + TJA1051T/3 + Relé OBD automático)
