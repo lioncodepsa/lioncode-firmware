@@ -20,6 +20,7 @@ idf_component_register(
         json
         esp_timer
         app_update
+        mbedtls
 )
 
 spiffs_create_partition_image(storage ../storage_data FLASH_IN_PROJECT)

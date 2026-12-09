@@ -11,6 +11,9 @@
 #include "esp_log.h"
 #include "esp_netif.h"
 #include "esp_ota_ops.h"
+#include "mbedtls/pk.h"
+#include "mbedtls/sha256.h"
+#include "ota_pubkey.h"
 #include "esp_spiffs.h"
 #include "esp_system.h"
 #include "esp_wifi.h"
@@ -105,6 +108,7 @@ static esp_err_t send_json_resp(httpd_req_t *req, int status_code, cJSON *obj) {
         return ESP_FAIL;
     }
     if (status_code == 400) httpd_resp_set_status(req, "400 Bad Request");
+    else if (status_code == 403) httpd_resp_set_status(req, "403 Forbidden");
     else if (status_code == 500) httpd_resp_set_status(req, "500 Internal Server Error");
     else httpd_resp_set_status(req, "200 OK");
 
@@ -673,13 +677,50 @@ static void ota_reboot_task(void *arg) {
     esp_restart();
 }
 
+/*
+ * OTA firmado. El archivo que se sube es el firmware .bin seguido de un bloque final:
+ *   [firma ECDSA P-256 en DER, rellenada hasta 72 bytes][longitud de la firma, uint16 LE][magic "LCOTASIG"]
+ * Se graba solo la parte del firmware y se calcula su SHA-256 mientras llega; al final se
+ * verifica la firma con OTA_SIGNING_PUBKEY_PEM. Si no coincide, la partición nueva no se activa.
+ * El archivo firmado se genera con scripts/sign_ota.py.
+ */
+#define OTA_SIG_MAX      72
+#define OTA_TRAILER_LEN  (OTA_SIG_MAX + 2 + 8)
+static const char OTA_MAGIC[8] = { 'L', 'C', 'O', 'T', 'A', 'S', 'I', 'G' };
+
+static esp_err_t ota_fail(httpd_req_t *req, int status, const char *msg) {
+    s_ota_in_progress = false;
+    cJSON *j = cJSON_CreateObject();
+    cJSON_AddBoolToObject(j, "ok", false);
+    cJSON_AddStringToObject(j, "error", msg);
+    return send_json_resp(req, status, j);
+}
+
+static bool ota_signature_ok(const uint8_t hash[32], const uint8_t *trailer) {
+    if (memcmp(trailer + OTA_SIG_MAX + 2, OTA_MAGIC, sizeof(OTA_MAGIC)) != 0) return false;
+    size_t sig_len = (size_t)trailer[OTA_SIG_MAX] | ((size_t)trailer[OTA_SIG_MAX + 1] << 8);
+    if (sig_len < 8 || sig_len > OTA_SIG_MAX) return false;
+
+    mbedtls_pk_context pk;
+    mbedtls_pk_init(&pk);
+    bool ok = false;
+    if (mbedtls_pk_parse_public_key(&pk, (const unsigned char *)OTA_SIGNING_PUBKEY_PEM,
+                                    sizeof(OTA_SIGNING_PUBKEY_PEM)) == 0 &&
+        mbedtls_pk_can_do(&pk, MBEDTLS_PK_ECKEY)) {
+        ok = mbedtls_pk_verify(&pk, MBEDTLS_MD_SHA256, hash, 32, trailer, sig_len) == 0;
+    }
+    mbedtls_pk_free(&pk);
+    return ok;
+}
+
 static esp_err_t h_api_ota(httpd_req_t *req) {
-    if (req->content_len <= 0 || req->content_len > 0x190000) {
+    if (req->content_len <= OTA_TRAILER_LEN + 1024 || req->content_len > 0x190000) {
         cJSON *err = cJSON_CreateObject();
         cJSON_AddBoolToObject(err, "ok", false);
         cJSON_AddStringToObject(err, "error", "Tamaño de firmware inválido (máx. 1,56 MB)");
         return send_json_resp(req, 400, err);
     }
+    const size_t fw_len = (size_t)req->content_len - OTA_TRAILER_LEN;
 
     const esp_partition_t *update_part = esp_ota_get_next_update_partition(NULL);
     if (!update_part) {
@@ -693,78 +734,77 @@ static esp_err_t h_api_ota(httpd_req_t *req) {
     s_ota_in_progress = true;
 
     esp_ota_handle_t ota_handle = 0;
-    esp_err_t err = esp_ota_begin(update_part, (size_t)req->content_len, &ota_handle);
-    if (err != ESP_OK) {
-        s_ota_in_progress = false;
-        cJSON *j = cJSON_CreateObject();
-        cJSON_AddBoolToObject(j, "ok", false);
-        cJSON_AddStringToObject(j, "error", "Error iniciando OTA en Flash");
-        return send_json_resp(req, 500, j);
-    }
+    esp_err_t err = esp_ota_begin(update_part, fw_len, &ota_handle);
+    if (err != ESP_OK) return ota_fail(req, 500, "Error iniciando OTA en Flash");
 
     uint8_t *buf = malloc(4096);
     if (!buf) {
         esp_ota_abort(ota_handle);
-        s_ota_in_progress = false;
-        cJSON *j = cJSON_CreateObject();
-        cJSON_AddBoolToObject(j, "ok", false);
-        cJSON_AddStringToObject(j, "error", "Sin memoria para buffer OTA");
-        return send_json_resp(req, 500, j);
+        return ota_fail(req, 500, "Sin memoria para buffer OTA");
     }
 
-    size_t remaining = (size_t)req->content_len;
-    bool first_chunk = true;
-    while (remaining > 0) {
-        size_t to_read = remaining > 4096 ? 4096 : remaining;
+    uint8_t trailer[OTA_TRAILER_LEN];
+    size_t trailer_got = 0;
+    mbedtls_sha256_context sha;
+    mbedtls_sha256_init(&sha);
+    mbedtls_sha256_starts(&sha, 0);
+
+    size_t received = 0;
+    const size_t total = (size_t)req->content_len;
+    while (received < total) {
+        size_t to_read = total - received > 4096 ? 4096 : total - received;
         int r = httpd_req_recv(req, (char *)buf, to_read);
         if (r <= 0) {
             if (r == HTTPD_SOCK_ERR_TIMEOUT) continue;
             err = ESP_FAIL;
             break;
         }
-        if (first_chunk) {
-            first_chunk = false;
-            if (buf[0] != 0xE9) { /* Magic byte imagen ESP-IDF */
-                err = ESP_ERR_INVALID_ARG;
-                break;
-            }
+        if (received == 0 && buf[0] != 0xE9) { /* Magic byte imagen ESP-IDF */
+            err = ESP_ERR_INVALID_ARG;
+            break;
         }
-        err = esp_ota_write(ota_handle, buf, (size_t)r);
-        if (err != ESP_OK) break;
-        remaining -= (size_t)r;
+        /* Parte de este bloque que pertenece al firmware y parte que es el bloque final */
+        size_t fw_part = 0;
+        if (received < fw_len) fw_part = (fw_len - received) < (size_t)r ? (fw_len - received) : (size_t)r;
+        if (fw_part) {
+            mbedtls_sha256_update(&sha, buf, fw_part);
+            err = esp_ota_write(ota_handle, buf, fw_part);
+            if (err != ESP_OK) break;
+        }
+        size_t tr_part = (size_t)r - fw_part;
+        if (tr_part) {
+            if (trailer_got + tr_part > OTA_TRAILER_LEN) { err = ESP_ERR_INVALID_SIZE; break; }
+            memcpy(trailer + trailer_got, buf + fw_part, tr_part);
+            trailer_got += tr_part;
+        }
+        received += (size_t)r;
     }
     free(buf);
 
+    uint8_t hash[32];
+    mbedtls_sha256_finish(&sha, hash);
+    mbedtls_sha256_free(&sha);
+
     if (err != ESP_OK) {
         esp_ota_abort(ota_handle);
-        s_ota_in_progress = false;
-        cJSON *j = cJSON_CreateObject();
-        cJSON_AddBoolToObject(j, "ok", false);
-        cJSON_AddStringToObject(j, "error", err == ESP_ERR_INVALID_ARG
-            ? "Archivo inválido (debe ser un firmware .bin de ESP32-C3)"
+        return ota_fail(req, 400, err == ESP_ERR_INVALID_ARG
+            ? "Archivo inválido (debe ser un firmware firmado de LionCode para ESP32-C3)"
             : "Error recibiendo o grabando firmware OTA");
-        return send_json_resp(req, 400, j);
+    }
+
+    if (trailer_got != OTA_TRAILER_LEN || !ota_signature_ok(hash, trailer)) {
+        esp_ota_abort(ota_handle);
+        ESP_LOGW(TAG, "OTA rechazado: firma ausente o no válida");
+        return ota_fail(req, 403, "Firmware rechazado: no está firmado por LionCode");
     }
 
     err = esp_ota_end(ota_handle);
-    if (err != ESP_OK) {
-        s_ota_in_progress = false;
-        cJSON *j = cJSON_CreateObject();
-        cJSON_AddBoolToObject(j, "ok", false);
-        cJSON_AddStringToObject(j, "error", "Validación de imagen OTA fallida");
-        return send_json_resp(req, 400, j);
-    }
+    if (err != ESP_OK) return ota_fail(req, 400, "Validación de imagen OTA fallida");
 
     err = esp_ota_set_boot_partition(update_part);
-    if (err != ESP_OK) {
-        s_ota_in_progress = false;
-        cJSON *j = cJSON_CreateObject();
-        cJSON_AddBoolToObject(j, "ok", false);
-        cJSON_AddStringToObject(j, "error", "No se pudo activar la nueva partición OTA");
-        return send_json_resp(req, 500, j);
-    }
+    if (err != ESP_OK) return ota_fail(req, 500, "No se pudo activar la nueva partición OTA");
 
-    ESP_LOGI(TAG, "OTA completado en partición '%s'. Reiniciando...", update_part->label);
+    ESP_LOGI(TAG, "OTA firmado verificado y completado en partición '%s'. Reiniciando...", update_part->label);
     cJSON *res = cJSON_CreateObject();
     cJSON_AddBoolToObject(res, "ok", true);
     cJSON_AddStringToObject(res, "partition", update_part->label);

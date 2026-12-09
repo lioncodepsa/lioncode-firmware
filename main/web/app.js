@@ -14,6 +14,7 @@
       noCarTitle: "Conecta con tu vehículo",
       noCarSub: "Pulsa «Detectar vehículo» con el contacto dado (motor parado) para identificar tu coche y el bus OBD automáticamente.",
       detectCar: "Detectar vehículo",
+      chipBattery: "Batería", chipEngine: "Motor", engineStopped: "Parado (0 rpm)", chipCoolant: "Refrig.", chipArch: "Arq.", chipScreen: "Pantalla",
       detecting: "Detectando vehículo...",
       carDetected: "Vehículo detectado",
       carDetectFallback: "No se detectó BSI2010 (posible AEE2004 o contacto apagado). Puedes usar Mantenimiento o Centralitas manualmente.",
@@ -98,6 +99,7 @@
       execute: "Ejecutar ahora",
       doNotTurnOff: "No apagues el contacto ni desconectes el Wi-Fi durante el proceso.",
       backupSavedAuto: "Copia de seguridad guardada. Ya puedes grabar con seguridad.",
+      backupFailed: "No se pudo crear la copia de seguridad ({e}). No se ha escrito nada en la centralita.",
       downloadBackupFirst: "1. Descargar Backup JSON (recomendado)",
       confirmWriteNow: "Confirmar y escribir en ECU",
       beforeCol: "Antes",
@@ -116,7 +118,7 @@
       downloadBackupCsv: "Exportar CSV",
       rawLin: "LIN ID (opc.)",
       otaTitle: "Actualización de firmware (OTA Wi-Fi)",
-      otaDesc: "Actualiza el firmware de LionCode (.bin) por Wi-Fi sin abrir la caja. No desconectes la alimentación durante el proceso.",
+      otaDesc: "Actualiza el firmware de LionCode por Wi-Fi sin abrir la caja. Solo se aceptan archivos firmados por LionCode (_ota_firmado.bin). No desconectes la alimentación durante el proceso.",
       otaUploadBtn: "Instalar firmware (.bin)",
       otaPickFile: "Selecciona primero un archivo de firmware (.bin).",
       otaConfirm: "¿Instalar este firmware por Wi-Fi? El dispositivo se reiniciará al terminar.",
@@ -177,6 +179,7 @@
       noCarTitle: "Connect to your vehicle",
       noCarSub: "Tap «Detect vehicle» with ignition ON (engine stopped) to identify your car and OBD bus automatically.",
       detectCar: "Detect vehicle",
+      chipBattery: "Battery", chipEngine: "Engine", engineStopped: "Off (0 rpm)", chipCoolant: "Coolant", chipArch: "Arch.", chipScreen: "Screen",
       detecting: "Detecting vehicle...",
       carDetected: "Vehicle detected",
       carDetectFallback: "BSI2010 did not respond (possibly AEE2004 or ignition OFF). You can still use Maintenance or Modules.",
@@ -261,6 +264,7 @@
       execute: "Run now",
       doNotTurnOff: "Do not turn off ignition or disconnect Wi-Fi while running.",
       backupSavedAuto: "Backup saved. You can now write safely.",
+      backupFailed: "Could not create the backup ({e}). Nothing has been written to the module.",
       downloadBackupFirst: "1. Download JSON Backup (recommended)",
       confirmWriteNow: "Confirm & write to ECU",
       beforeCol: "Before",
@@ -279,7 +283,7 @@
       downloadBackupCsv: "Export CSV",
       rawLin: "LIN ID (opt.)",
       otaTitle: "Firmware Update (Wi-Fi OTA)",
-      otaDesc: "Update LionCode firmware (.bin) over Wi-Fi without opening the case. Do not disconnect power during update.",
+      otaDesc: "Update LionCode firmware over Wi-Fi without opening the case. Only files signed by LionCode (_ota_firmado.bin) are accepted. Do not disconnect power during update.",
       otaUploadBtn: "Install firmware (.bin)",
       otaPickFile: "Select a firmware (.bin) file first.",
       otaConfirm: "Install this firmware over Wi-Fi? LionCode will reboot automatically.",
@@ -337,6 +341,7 @@
       noCarTitle: "Connectez votre véhicule",
       noCarSub: "Appuyez sur « Détecter le véhicule » contact mis (moteur arrêté) pour identifier la voiture et le bus OBD.",
       detectCar: "Détecter le véhicule",
+      chipBattery: "Batterie", chipEngine: "Moteur", engineStopped: "Arrêté (0 tr/min)", chipCoolant: "Liquide refr.", chipArch: "Arch.", chipScreen: "Écran",
       detecting: "Détection en cours...",
       carDetected: "Véhicule détecté",
       carDetectFallback: "BSI2010 non détecté (AEE2004 ou contact coupé). Vous pouvez utiliser Entretien ou Calculateurs.",
@@ -421,6 +426,7 @@
       execute: "Exécuter",
       doNotTurnOff: "Ne coupez pas le contact et ne quittez pas le Wi-Fi pendant l'opération.",
       backupSavedAuto: "Sauvegarde enregistrée. Écriture prête.",
+      backupFailed: "Impossible de créer la sauvegarde ({e}). Rien n'a été écrit dans le calculateur.",
       downloadBackupFirst: "1. Télécharger la sauvegarde JSON",
       confirmWriteNow: "Confirmer et écrire",
       beforeCol: "Avant",
@@ -439,7 +445,7 @@
       downloadBackupCsv: "Exporter CSV",
       rawLin: "ID LIN (opt.)",
       otaTitle: "Mise à jour firmware (OTA Wi-Fi)",
-      otaDesc: "Mettez à jour LionCode (.bin) par Wi-Fi sans ouvrir le boîtier. Ne coupez pas l'alimentation.",
+      otaDesc: "Mettez à jour LionCode par Wi-Fi sans ouvrir le boîtier. Seuls les fichiers signés par LionCode (_ota_firmado.bin) sont acceptés. Ne coupez pas l'alimentation.",
       otaUploadBtn: "Installer firmware (.bin)",
       otaPickFile: "Sélectionnez d'abord un fichier .bin.",
       otaConfirm: "Installer ce firmware par Wi-Fi ? LionCode redémarrera automatiquement.",
@@ -497,6 +503,7 @@
       noCarTitle: "Mit Fahrzeug verbinden",
       noCarSub: "Bei eingeschalteter Zündung (Motor AUS) auf «Fahrzeug erkennen» tippen, um Modell und OBD-Bus zu erkennen.",
       detectCar: "Fahrzeug erkennen",
+      chipBattery: "Batterie", chipEngine: "Motor", engineStopped: "Aus (0 U/min)", chipCoolant: "Kühlmittel", chipArch: "Arch.", chipScreen: "Display",
       detecting: "Erkenne Fahrzeug...",
       carDetected: "Fahrzeug erkannt",
       carDetectFallback: "BSI2010 antwortet nicht (ggf. AEE2004 oder Zündung AUS). Wartung und Steuergeräte bleiben nutzbar.",
@@ -581,6 +588,7 @@
       execute: "Jetzt ausführen",
       doNotTurnOff: "Zündung nicht ausschalten und WLAN nicht trennen.",
       backupSavedAuto: "Backup gesichert. Schreiben ist freigegeben.",
+      backupFailed: "Backup konnte nicht erstellt werden ({e}). Es wurde nichts ins Steuergerät geschrieben.",
       downloadBackupFirst: "1. JSON-Backup herunterladen",
       confirmWriteNow: "Bestätigen & schreiben",
       beforeCol: "Vorher",
@@ -599,7 +607,7 @@
       downloadBackupCsv: "CSV exportieren",
       rawLin: "LIN ID (opt.)",
       otaTitle: "Firmware-Update (WLAN OTA)",
-      otaDesc: "Aktualisieren Sie LionCode (.bin) per WLAN ohne Öffnen des Gehäuses. Stromversorgung nicht trennen.",
+      otaDesc: "Aktualisieren Sie LionCode per WLAN ohne Öffnen des Gehäuses. Nur von LionCode signierte Dateien (_ota_firmado.bin) werden akzeptiert. Stromversorgung nicht trennen.",
       otaUploadBtn: "Firmware (.bin) installieren",
       otaPickFile: "Bitte zuerst eine .bin-Datei auswählen.",
       otaConfirm: "Diese Firmware per WLAN installieren? LionCode startet danach neu.",
@@ -977,16 +985,16 @@
       if (typeof r.voltage_v === "number") {
         const vStr = r.voltage_v.toFixed(2);
         const low = r.voltage_v < 11.8;
-        parts.push(`<span class="chip" style="${low ? "border-color:#d97706;color:#fde68a;" : ""}"><b>🔋 Batería:</b> ${vStr} V</span>`);
+        parts.push(`<span class="chip" style="${low ? "border-color:#d97706;color:#fde68a;" : ""}"><b>🔋 ${t("chipBattery")}:</b> ${vStr} V</span>`);
         if (low && !silent) showGlobalMsg(t("lowBatteryWarn", { v: vStr }), "err");
       }
       if (typeof r.rpm === "number") {
         const running = r.rpm > 0;
-        parts.push(`<span class="chip" style="${running ? "border-color:#dc2626;color:#fca5a5;" : ""}"><b>Motor:</b> ${running ? r.rpm + " rpm" : "Parado (0 rpm)"}</span>`);
+        parts.push(`<span class="chip" style="${running ? "border-color:#dc2626;color:#fca5a5;" : ""}"><b>${t("chipEngine")}:</b> ${running ? r.rpm + " rpm" : t("engineStopped")}</span>`);
         if (running && !silent) showGlobalMsg(t("engineRunningWarn", { rpm: r.rpm }), "err");
       }
       if (typeof r.coolant_c === "number") {
-        parts.push(`<span class="chip"><b>🌡️ Refrig.:</b> ${r.coolant_c} °C</span>`);
+        parts.push(`<span class="chip"><b>🌡️ ${t("chipCoolant")}:</b> ${r.coolant_c} °C</span>`);
       }
       if (parts.length > 0) {
         chips.style.display = "flex";
@@ -1066,8 +1074,8 @@
       chips.innerHTML = `
         <span class="chip"><b>VIN:</b> ${detectedCar.vin}</span>
         <span class="chip"><b>Bus:</b> ${formatPins(activeObdPins) || "Auto"}</span>
-        <span class="chip"><b>Arq.:</b> ${detectedCar.arch}</span>
-        ${mediaHint ? `<span class="chip"><b>Pantalla:</b> ${mediaHint}</span>` : ""}
+        <span class="chip"><b>${t("chipArch")}:</b> ${detectedCar.arch}</span>
+        ${mediaHint ? `<span class="chip"><b>${t("chipScreen")}:</b> ${mediaHint}</span>` : ""}
       `;
       updateStatusBadge();
       if (obdInfo && typeof obdInfo.voltage_v === "number" && obdInfo.voltage_v < 11.8) {
@@ -2590,7 +2598,11 @@
     showGlobalMsg(t("readDone", { ok: okCount, total: codes.length }), "ok");
   }
 
-  function downloadBackup() {
+  /* Crea la copia de seguridad JSON. Lanza un error si falta el valor original
+     de alguna zona que se va a escribir o si no se puede generar el archivo. */
+  function downloadBackup(requiredZones = []) {
+    const missing = requiredZones.filter((z) => !zoneValues[z] || !isValidHexZone(z) || !zoneValues[z].origHex);
+    if (missing.length) throw new Error("sin valor original de " + missing.join(", "));
     const payload = {
       ecu: currentMeta ? currentMeta.id : "unknown",
       protocol: currentMeta ? currentMeta.protocol : "",
@@ -2598,12 +2610,16 @@
       timestamp: new Date().toISOString(),
       zones: Object.fromEntries(Object.entries(zoneValues).map(([k, v]) => [k, v.origHex])),
     };
-    try { localStorage.setItem("lioncode_last_backup_" + payload.ecu, JSON.stringify(payload)); } catch (_) {}
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const json = JSON.stringify(payload, null, 2);
+    if (!json || Object.keys(payload.zones).length === 0) throw new Error("copia vacía");
+    /* Copia también en el navegador por si la descarga no llega al disco */
+    try { localStorage.setItem("lioncode_last_backup_" + payload.ecu, json); } catch (_) {}
+    const blob = new Blob([json], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = `backup_${payload.ecu}_${Date.now()}.json`;
     a.click();
+    return true;
   }
 
   function downloadBackupCsv() {
@@ -2670,9 +2686,14 @@
         {
           label: t("downloadBackupFirst"), cls: "accent",
           onClick: () => {
-            downloadBackup();
-            backupDownloaded = true;
-            if ($("bkHint")) { $("bkHint").textContent = "✓ " + t("backupSavedAuto"); $("bkHint").style.borderColor = "#059669"; }
+            try {
+              downloadBackup(changed.map(([z]) => z));
+              backupDownloaded = true;
+              if ($("bkHint")) { $("bkHint").textContent = "✓ " + t("backupSavedAuto"); $("bkHint").style.borderColor = "#059669"; }
+            } catch (e) {
+              backupDownloaded = false;
+              if ($("bkHint")) { $("bkHint").textContent = "✕ " + t("backupFailed", { e: e.message }); $("bkHint").style.borderColor = "#dc2626"; }
+            }
           }
         },
         { label: t("confirmWriteNow"), cls: "danger", onClick: () => runWriteBatch(changed, backupDownloaded) },
@@ -2697,11 +2718,27 @@
       return d;
     };
 
+    const stopWithError = (txt) => {
+      addLine(txt, "err");
+      wizardLocked = false;
+      $("wizCloseBtn").disabled = false;
+      $("wizFooter").innerHTML = "";
+      const btn = document.createElement("button");
+      btn.className = "btn";
+      btn.textContent = t("close");
+      btn.onclick = closeWizard;
+      $("wizFooter").appendChild(btn);
+    };
+
+    /* Sin copia de seguridad no se escribe nada */
     if (!alreadyBackedUp) {
       try {
-        downloadBackup();
+        downloadBackup(changed.map(([z]) => z));
         addLine("💾 " + t("backupSavedAuto"), "ok");
-      } catch (_) {}
+      } catch (e) {
+        stopWithError("✕ " + t("backupFailed", { e: e.message }));
+        return;
+      }
     }
 
     if (key) {
@@ -2903,7 +2940,9 @@
   };
 
   $("btnWsReadAll").onclick = readAllZones;
-  $("btnWsBackup").onclick = downloadBackup;
+  $("btnWsBackup").onclick = () => {
+    try { downloadBackup(); } catch (e) { showGlobalMsg(t("backupFailed", { e: e.message }), "err"); }
+  };
   if ($("btnWsBackupCsv")) $("btnWsBackupCsv").onclick = downloadBackupCsv;
   $("btnWsReviewWrite").onclick = openSafeWriteWizard;
 
