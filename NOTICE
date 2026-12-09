@@ -1,0 +1,21 @@
+LionCode firmware (v3.1.0)
+Copyright (C) 2026 LionCode (github.com/hualde)
+Licensed under the GNU General Public License v3.0 (or, at your option, any later version).
+See the file LICENSE.
+
+This product includes a catalog of ECU descriptions and related data from
+PyPSADiag, Copyright (C) 2024-2025 Marc Postema (Barracuda09)
+  https://github.com/Barracuda09/PyPSADiag
+  Original headers: GNU GPL v2 or (at your option) any later version.
+
+This product includes a C port of the PSA/Stellantis Seed-Key algorithm from
+  https://github.com/ludwig-v/psa-seedkey-algorithm
+  Copyright (C) 2020 Ludwig V. <https://github.com/ludwig-v>
+  Original algorithm by Wouter Bokslag & Jason F.
+  Licensed under the GNU GPL v3 or (at your option) any later version.
+
+Python adaptation also published in PyPSADiag by Marc Postema (2024-2025).
+
+Vehicle reference photographs used in the Customer Guide and compatibility catalog
+originate from Wikimedia Commons under free licenses (CC0 / Public Domain / CC BY / CC BY-SA).
+Full per-file attribution: docs/img/vehiculos/CREDITOS_FOTOS.md.
