@@ -46,7 +46,20 @@ Firmware autónomo en **ESP-IDF v5.3.x** para **ESP32-C3-WROOM-02** + transcepto
    ```
    *(En una placa virgen, mantén pulsado `SW2 BOOT` mientras pulsas `SW1 RST` si el USB no enumera).*
 3. Conectar el móvil/PC a la red Wi-Fi **`LionCode-XXXX`** (clave en la guía del equipo) y abrir **`http://192.168.4.1`**.
-   Para futuras actualizaciones, también puedes subir el `.bin` directamente desde **Experto → Actualización OTA Wi-Fi** sin abrir la caja.
+   Para futuras actualizaciones, también puedes subir el `.bin` **firmado** directamente desde **Experto → Actualización OTA Wi-Fi** sin abrir la caja (ver «OTA firmado» en [README_FW.md](README_FW.md)).
+
+### Instalar tu propia versión modificada (GPLv3)
+La OTA por Wi-Fi solo acepta firmware firmado con la clave de LionCode, pero **por USB-C se puede grabar cualquier firmware**, sin secure boot ni bloqueos:
+
+1. Desenchufa el equipo del coche, abre la caja y conecta el USB-C de la placa al PC (nunca con el equipo en la toma OBD).
+2. Compila y graba tu versión con `idf.py build flash` (pasos 1–2 de arriba).
+3. *(Opcional)* Para seguir actualizando **tu** versión por Wi-Fi, crea tu propia clave y sustituye la pública en [main/ota_pubkey.h](main/ota_pubkey.h); después vuelve a grabar por USB-C una vez:
+   ```bash
+   openssl ecparam -name prime256v1 -genkey -noout -out mi_clave_ota.pem
+   openssl ec -in mi_clave_ota.pem -pubout          # copia este bloque en main/ota_pubkey.h
+   python scripts/sign_ota.py build/esp32_psa_diag.bin --key mi_clave_ota.pem
+   ```
+   A partir de ahí el equipo solo aceptará por Wi-Fi el firmware firmado con tu clave.
 
 ## Documentación adicional
 - **Web oficial y catálogo interactivo (ES / FR / EN / DE)**: https://lioncodepsa.github.io/
