@@ -2653,6 +2653,8 @@
       return `<tr><td><b>${zCode}</b><br><span class="muted">${name}</span></td><td class="diff-old">${oldDisp}</td><td class="diff-new">${newDisp}</td></tr>`;
     }).join("");
 
+    let backupDownloaded = false;
+
     openWizard({
       title: `${t("reviewSave")} · ${ecuLabel(currentMeta)}`,
       step: 1, total: 3,
@@ -2661,7 +2663,7 @@
           <thead><tr><th>${t("zoneCol")}</th><th>${t("beforeCol")}</th><th>${t("afterCol")}</th></tr></thead>
           <tbody>${rowsHtml}</tbody>
         </table>
-        <div id="bkHint" class="warn-box">Descarga una copia de seguridad antes de escribir en la centralita.</div>
+        <div id="bkHint" class="warn-box">Se descargará automáticamente una copia de seguridad JSON antes de escribir en la centralita (o puedes descargarla ahora).</div>
       `,
       buttons: [
         { label: t("cancel"), onClick: closeWizard },
@@ -2669,15 +2671,16 @@
           label: t("downloadBackupFirst"), cls: "accent",
           onClick: () => {
             downloadBackup();
+            backupDownloaded = true;
             if ($("bkHint")) { $("bkHint").textContent = "✓ " + t("backupSavedAuto"); $("bkHint").style.borderColor = "#059669"; }
           }
         },
-        { label: t("confirmWriteNow"), cls: "danger", onClick: () => runWriteBatch(changed) },
+        { label: t("confirmWriteNow"), cls: "danger", onClick: () => runWriteBatch(changed, backupDownloaded) },
       ],
     });
   }
 
-  async function runWriteBatch(changed) {
+  async function runWriteBatch(changed, alreadyBackedUp = false) {
     const key = $("wsKeySelect").value || "";
     openWizard({
       title: `${t("reviewSave")} · ${ecuLabel(currentMeta)}`,
@@ -2693,6 +2696,13 @@
       log.appendChild(d);
       return d;
     };
+
+    if (!alreadyBackedUp) {
+      try {
+        downloadBackup();
+        addLine("💾 " + t("backupSavedAuto"), "ok");
+      } catch (_) {}
+    }
 
     if (key) {
       addLine("🔑 Desbloqueo de seguridad (Seed-Key) automático en curso...", "run");
