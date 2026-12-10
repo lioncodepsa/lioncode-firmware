@@ -100,6 +100,8 @@
       doNotTurnOff: "No apagues el contacto ni desconectes el Wi-Fi durante el proceso.",
       backupSavedAuto: "Copia de seguridad guardada. Ya puedes grabar con seguridad.",
       wizAutoBackup: "Al confirmar se guarda automáticamente una copia de seguridad de la configuración actual.",
+      wizBackupRunning: "Guardando copia de seguridad previa de {ecu}...",
+      wizBackupDone: "Copia previa guardada ({z} zonas, {d} DTCs · {file}).",
       backupFailed: "No se pudo crear la copia de seguridad ({e}). No se ha escrito nada en la centralita.",
       downloadBackupFirst: "1. Descargar Backup (recomendado)",
       confirmWriteNow: "Confirmar y escribir en ECU",
@@ -131,8 +133,8 @@
       mCarplayDesc: "Asistente guiado para pantallas táctiles NAC, RCC e IVI (con copia de seguridad previa y reinicio de pantalla).",
       mCamTitle: "Activar cámara de marcha atrás",
       mCamDesc: "Habilita la entrada de cámara trasera en pantallas NAC, RCC o IVI (si la cámara está instalada).",
-      mScreenVinTitle: "Casar pantalla táctil de desguace (NAC / RCC / IVI)",
-      mScreenVinDesc: "Escribe el VIN de tu coche en una pantalla NAC, RCC o IVI de sustitución y reinicia la unidad.",
+      mScreenVinTitle: "Emparejar pantalla de repuesto (NAC / RCC / IVI)",
+      mScreenVinDesc: "Escribe el VIN de tu coche en una pantalla NAC, RCC o IVI de repuesto para evitar el pitido y reinicia la unidad.",
       // Categorías humanas
       catBody: "Carrocería y Confort",
       catMedia: "Multimedia y Audio",
@@ -155,8 +157,8 @@
       mScrDesc: "Asistente completo tras reparación del sistema AdBlue: rutina DF2B o DD1E + borrado DTC + espera Power-Latch.",
       mSsTitle: "Stop & Start (Inhibir / Normal)",
       mSsDesc: "Solicita inhibir la parada automática o restaurar el funcionamiento normal (EDC17C60, DCM62).",
-      mRadioTitle: "Quitar pitido radio de desguace (RD4 / RD45)",
-      mRadioDesc: "Empareja el VIN de tu coche en una radio RD4 o RD45 de sustitución para eliminar el pitido antirrobo.",
+      mRadioTitle: "Emparejar radio RD4 / RD45 y evitar pitido",
+      mRadioDesc: "Empareja el VIN de tu coche en una radio RD4 o RD45 de repuesto para evitar el pitido.",
       // Traducción errores NRC
       nrc22: "Condiciones no válidas: comprueba que el contacto está en ON y el motor PARADO.",
       nrc31: "Petición fuera de rango: parámetro o zona no soportada por esta versión de ECU.",
@@ -265,6 +267,8 @@
       doNotTurnOff: "Do not turn off ignition or disconnect Wi-Fi while running.",
       backupSavedAuto: "Backup saved. You can now write safely.",
       wizAutoBackup: "When you confirm, a backup of the current configuration is saved automatically.",
+      wizBackupRunning: "Saving pre-routine backup of {ecu}...",
+      wizBackupDone: "Pre-routine backup saved ({z} zones, {d} DTCs · {file}).",
       backupFailed: "Could not create the backup ({e}). Nothing has been written to the module.",
       downloadBackupFirst: "1. Download Backup (recommended)",
       confirmWriteNow: "Confirm & write to ECU",
@@ -296,8 +300,8 @@
       mCarplayDesc: "Guided wizard for NAC, RCC, and IVI touchscreens (with automatic backup and module reboot).",
       mCamTitle: "Enable Rear View Camera",
       mCamDesc: "Enables the reversing camera input on NAC, RCC, or IVI screens (if physically installed).",
-      mScreenVinTitle: "Pair Used Touchscreen VIN (NAC / RCC / IVI)",
-      mScreenVinDesc: "Writes your vehicle's VIN into a replacement NAC, RCC, or IVI screen and reboots it.",
+      mScreenVinTitle: "Pair Replacement Touchscreen VIN (NAC / RCC / IVI)",
+      mScreenVinDesc: "Writes your vehicle's VIN into a replacement NAC, RCC, or IVI screen to stop the beep and reboots it.",
       catBody: "Body & Comfort",
       catMedia: "Multimedia & Audio",
       catCluster: "Instrument Cluster & Displays",
@@ -318,8 +322,8 @@
       mScrDesc: "Full post-repair wizard: DF2B or DD1E routine + DTC clear + Power-Latch timer.",
       mSsTitle: "Stop & Start (Inhibit / Normal)",
       mSsDesc: "Inhibits automatic engine stop or restores normal Stop & Start operation (EDC17C60, DCM62).",
-      mRadioTitle: "Pair Used Radio VIN (RD4 / RD45)",
-      mRadioDesc: "Writes your car's VIN into a replacement RD4 / RD45 head unit to remove the anti-theft beep.",
+      mRadioTitle: "Pair Replacement Radio VIN (RD4 / RD45)",
+      mRadioDesc: "Writes your car's VIN into a replacement RD4 / RD45 head unit to stop the beep.",
       nrc22: "Conditions not correct: ensure ignition is ON and engine is STOPPED.",
       nrc31: "Request out of range: zone or parameter not supported by this ECU.",
       nrc33: "Security access denied (possible active Secure Gateway).",
@@ -427,6 +431,8 @@
       doNotTurnOff: "Ne coupez pas le contact et ne quittez pas le Wi-Fi pendant l'opération.",
       backupSavedAuto: "Sauvegarde enregistrée. Écriture prête.",
       wizAutoBackup: "À la confirmation, une sauvegarde de la configuration actuelle est enregistrée automatiquement.",
+      wizBackupRunning: "Sauvegarde préalable de {ecu} en cours...",
+      wizBackupDone: "Sauvegarde préalable enregistrée ({z} zones, {d} DTC · {file}).",
       backupFailed: "Impossible de créer la sauvegarde ({e}). Rien n'a été écrit dans le calculateur.",
       downloadBackupFirst: "1. Télécharger la sauvegarde",
       confirmWriteNow: "Confirmer et écrire",
@@ -458,8 +464,8 @@
       mCarplayDesc: "Assistant guidé pour écrans NAC, RCC et IVI (sauvegarde automatique et redémarrage).",
       mCamTitle: "Activer la caméra de recul",
       mCamDesc: "Active l'entrée caméra de recul sur écrans NAC, RCC ou IVI (si la caméra est installée).",
-      mScreenVinTitle: "Appairer un écran d'occasion (NAC / RCC / IVI)",
-      mScreenVinDesc: "Écrit le VIN de votre véhicule dans un écran NAC, RCC ou IVI de remplacement.",
+      mScreenVinTitle: "Appairer un écran de remplacement (NAC / RCC / IVI)",
+      mScreenVinDesc: "Écrit le VIN de votre véhicule dans un écran NAC, RCC ou IVI de remplacement pour éviter le bip.",
       catBody: "Carrosserie et Confort",
       catMedia: "Multimédia et Audio",
       catCluster: "Combiné et Écrans",
@@ -480,8 +486,8 @@
       mScrDesc: "Assistant complet après réparation : DF2B ou DD1E + effacement DTC + attente Power-Latch.",
       mSsTitle: "Stop & Start (Inhiber / Normal)",
       mSsDesc: "Inhibe l'arrêt automatique ou rétablit le fonctionnement normal (EDC17C60, DCM62).",
-      mRadioTitle: "Supprimer bip autoradio (RD4 / RD45)",
-      mRadioDesc: "Inscrit votre VIN dans un autoradio RD4 / RD45 d'occasion pour couper le bip antivol.",
+      mRadioTitle: "Appairer autoradio RD4 / RD45 et éviter le bip",
+      mRadioDesc: "Inscrit votre VIN dans un autoradio RD4 / RD45 de remplacement pour éviter le bip.",
       nrc22: "Conditions incorrectes : vérifiez contact ON et moteur ARRÊTÉ.",
       nrc31: "Requête hors plage : zone non supportée.",
       nrc33: "Accès sécurité refusé (Secure Gateway actif ?).",
@@ -589,6 +595,8 @@
       doNotTurnOff: "Zündung nicht ausschalten und WLAN nicht trennen.",
       backupSavedAuto: "Backup gesichert. Schreiben ist freigegeben.",
       wizAutoBackup: "Beim Bestätigen wird automatisch ein Backup der aktuellen Konfiguration gespeichert.",
+      wizBackupRunning: "Vorheriges Backup von {ecu} wird gespeichert...",
+      wizBackupDone: "Backup gespeichert ({z} Zonen, {d} DTCs · {file}).",
       backupFailed: "Backup konnte nicht erstellt werden ({e}). Es wurde nichts ins Steuergerät geschrieben.",
       downloadBackupFirst: "1. Backup herunterladen",
       confirmWriteNow: "Bestätigen & schreiben",
@@ -620,8 +628,8 @@
       mCarplayDesc: "Geführter Assistent für NAC-, RCC- und IVI-Displays (inkl. Backup & Neustart).",
       mCamTitle: "Rückfahrkamera aktivieren",
       mCamDesc: "Aktiviert die Rückfahrkamera auf NAC-, RCC- oder IVI-Displays (bei verbauter Kamera).",
-      mScreenVinTitle: "Gebrauchtes Display anlernen (NAC / RCC / IVI)",
-      mScreenVinDesc: "Schreibt Ihre FIN in ein gebrauchtes NAC-, RCC- oder IVI-Display und startet es neu.",
+      mScreenVinTitle: "Ersatz-Display anlernen (NAC / RCC / IVI)",
+      mScreenVinDesc: "Schreibt Ihre FIN in ein Ersatz-Display (NAC, RCC oder IVI), stellt das Piepen ab und startet es neu.",
       catBody: "Karosserie & Komfort",
       catMedia: "Multimedia & Audio",
       catCluster: "Kombiinstrument & Displays",
@@ -642,8 +650,8 @@
       mScrDesc: "Komplett-Assistent nach Reparatur: DF2B/DD1E + DTC löschen + Power-Latch-Timer.",
       mSsTitle: "Stop & Start (Sperren / Normal)",
       mSsDesc: "Sperrt Autostopp oder stellt Normalbetrieb wieder her (EDC17C60, DCM62).",
-      mRadioTitle: "Radio-Piepton entfernen (RD4 / RD45)",
-      mRadioDesc: "Programmiert Ihre FIN in ein gebrauchtes RD4/RD45-Radio.",
+      mRadioTitle: "Ersatz-Radio RD4 / RD45 anlernen & Piepen abstellen",
+      mRadioDesc: "Programmiert Ihre FIN in ein Ersatz-Radio (RD4/RD45), um das Piepen abzustellen.",
       nrc22: "Bedingungen nicht erfüllt: Zündung EIN und Motor AUS prüfen.",
       nrc31: "Anfrage außerhalb des Bereichs.",
       nrc33: "Sicherheitszugriff verweigert (evtl. Secure Gateway aktiv).",
@@ -1222,26 +1230,98 @@
     }
   }
 
+  /* Copia de seguridad previa automática para asistentes de rutina UDS (Modo Eco,
+     batería 12 V, SCR/AdBlue y Start & Stop): conecta a la ECU, lee las zonas
+     legibles (identificación + codificación) y DTCs actuales, desconecta y guarda
+     el JSON tanto en localStorage como en descarga automática antes de ejecutar la rutina. */
+  async function backupBeforeRoutine({ routine, txId, rxId, ecuId, zones, obdPins }) {
+    const snapZones = {};
+    let dtcs = [];
+    let connected = false;
+    try {
+      const c = await api("/api/connect", {
+        tx_id: txId, rx_id: rxId, protocol: "uds", ecu_id: ecuId,
+        obd_pins: obdPins || "auto",
+      });
+      if (!c.ok) return { ok: false, error: translateError(c.error || "Sin respuesta") };
+      connected = true;
+      for (const z of zones) {
+        try {
+          const r = await api("/api/read_zone", { zone: z });
+          if (r.ok && r.data && /^[0-9A-Fa-f]+$/.test(r.data) && (r.data.length % 2) === 0) {
+            snapZones[z] = r.data.toUpperCase();
+          }
+        } catch (_) {}
+      }
+      try {
+        const dr = await api("/api/read_dtc", {});
+        if (dr.ok && Array.isArray(dr.dtcs)) dtcs = dr.dtcs;
+      } catch (_) {}
+    } catch (e) {
+      return { ok: false, error: e.message || String(e) };
+    } finally {
+      if (connected) {
+        try { await api("/api/disconnect", {}); } catch (_) {}
+      }
+    }
+    const payload = {
+      ecu: ecuId,
+      protocol: "uds",
+      routine,
+      vin: (detectedCar && detectedCar.vin) || (snapZones.F190 ? hexToAscii(snapZones.F190) : ""),
+      timestamp: new Date().toISOString(),
+      zones: snapZones,
+      dtcs,
+    };
+    const json = JSON.stringify(payload, null, 2);
+    const filename = `backup_${ecuId}_${routine}_${Date.now()}.json`;
+    try { localStorage.setItem(`lioncode_last_backup_${ecuId}_${routine}`, json); } catch (_) {}
+    const blob = new Blob([json], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    return { ok: true, filename, zoneCount: Object.keys(snapZones).length, dtcCount: dtcs.length };
+  }
+
   // Asistente 1: Salir de Modo Eco
   function startEcoWizard() {
     openWizard({
       title: t("mEcoTitle"), step: 1, total: 2,
-      bodyHtml: `<p>${t("mEcoDesc")}</p><div class="warn-box">${t("doNotTurnOff")}</div>`,
+      bodyHtml: `<p>${t("mEcoDesc")}</p><div class="warn-box">${t("wizAutoBackup")} ${t("doNotTurnOff")}</div>`,
       buttons: [
         { label: t("cancel"), onClick: closeWizard },
         {
           label: t("execute"), cls: "primary",
           onClick: async () => {
+            const pins = $("obdPinsSelect").value || "auto";
             openWizard({
               title: t("mEcoTitle"), step: 2, total: 2, locked: true,
-              bodyHtml: `<div class="step-log"><div class="step-line run">⏳ BSI2010 (752/652) · 31 01 DF0A 3C...</div></div>`,
+              bodyHtml: `<div class="step-log"><div class="step-line run">⏳ ${t("wizBackupRunning", { ecu: "BSI2010" })}</div></div>`,
             });
             try {
-              const r = await api("/api/routine", { routine: "eco_exit", obd_pins: $("obdPinsSelect").value || "auto" });
+              const bk = await backupBeforeRoutine({
+                routine: "eco_exit", txId: "752", rxId: "652", ecuId: "BSI2010",
+                zones: ["F190", "DBA2", "2100", "2101"], obdPins: pins,
+              });
+              if (!bk.ok) {
+                openWizard({
+                  title: t("mEcoTitle"), step: 2, total: 2,
+                  bodyHtml: `<div class="step-log"><div class="step-line err">✕ ${t("backupFailed", { e: bk.error })}</div></div>`,
+                  buttons: [{ label: t("close"), onClick: closeWizard }],
+                });
+                return;
+              }
+              const bkLine = `<div class="step-line ok">✓ ${t("wizBackupDone", { z: bk.zoneCount, d: bk.dtcCount, file: bk.filename })}</div>`;
+              openWizard({
+                title: t("mEcoTitle"), step: 2, total: 2, locked: true,
+                bodyHtml: `<div class="step-log">${bkLine}<div class="step-line run">⏳ BSI2010 (752/652) · 31 01 DF0A 3C...</div></div>`,
+              });
+              const r = await api("/api/routine", { routine: "eco_exit", obd_pins: pins });
               if (r.obd_pins) activeObdPins = r.obd_pins;
               openWizard({
                 title: t("mEcoTitle"), step: 2, total: 2,
-                bodyHtml: `<div class="step-log"><div class="step-line ${r.ok ? "ok" : "err"}">${r.ok ? "✓" : "✕"} ${r.ok ? r.message : translateError(r.error)}</div></div>`,
+                bodyHtml: `<div class="step-log">${bkLine}<div class="step-line ${r.ok ? "ok" : "err"}">${r.ok ? "✓" : "✕"} ${r.ok ? r.message : translateError(r.error)}</div></div>`,
                 buttons: [{ label: t("finish"), cls: "primary", onClick: closeWizard }],
               });
             } catch (e) {
@@ -1267,6 +1347,7 @@
           <label class="check-item"><input type="checkbox" class="wiz-chk"> <span>Contacto en <b>ON</b> y motor <b>PARADO</b>.</span></label>
           <label class="check-item"><input type="checkbox" class="wiz-chk"> <span>La batería nueva de 12 V ya está instalada y conectada.</span></label>
         </div>
+        <div class="warn-box">${t("wizAutoBackup")}</div>
       `,
       buttons: [
         { label: t("cancel"), onClick: closeWizard },
@@ -1277,19 +1358,45 @@
     chks.forEach(c => c.onchange = () => { $("wizBatGo").disabled = !chks.every(x => x.checked); });
 
     async function runBatStep2() {
+      const pins = $("obdPinsSelect").value || "auto";
       openWizard({
         title: t("mBatTitle"), step: 2, total: 3, locked: true,
-        bodyHtml: `<div class="warn-box">${t("doNotTurnOff")}</div><div class="step-log"><div class="step-line run">⏳ Motor (6A8/688) · 31 01 DF20...</div></div>`,
+        bodyHtml: `<div class="warn-box">${t("doNotTurnOff")}</div><div class="step-log"><div class="step-line run">⏳ ${t("wizBackupRunning", { ecu: "INJ_UDS" })}</div></div>`,
       });
-      const r = await api("/api/routine", { routine: "battery", obd_pins: $("obdPinsSelect").value || "auto" });
-      openWizard({
-        title: t("mBatTitle"), step: 3, total: 3,
-        bodyHtml: `
-          <div class="step-log"><div class="step-line ${r.ok ? "ok" : "err"}">${r.ok ? "✓" : "✕"} ${r.ok ? r.message : translateError(r.error)}</div></div>
-          ${r.ok ? `<p class="muted">Quita el contacto durante 1 minuto y vuelve a dar contacto para completar el ciclo de registro.</p>` : ""}
-        `,
-        buttons: [{ label: t("finish"), cls: "primary", onClick: closeWizard }],
-      });
+      try {
+        const bk = await backupBeforeRoutine({
+          routine: "battery", txId: "6A8", rxId: "688", ecuId: "INJ_UDS",
+          zones: ["2100", "2101", "F190", "F18C", "F195"], obdPins: pins,
+        });
+        if (!bk.ok) {
+          openWizard({
+            title: t("mBatTitle"), step: 3, total: 3,
+            bodyHtml: `<div class="step-log"><div class="step-line err">✕ ${t("backupFailed", { e: bk.error })}</div></div>`,
+            buttons: [{ label: t("close"), onClick: closeWizard }],
+          });
+          return;
+        }
+        const bkLine = `<div class="step-line ok">✓ ${t("wizBackupDone", { z: bk.zoneCount, d: bk.dtcCount, file: bk.filename })}</div>`;
+        openWizard({
+          title: t("mBatTitle"), step: 2, total: 3, locked: true,
+          bodyHtml: `<div class="warn-box">${t("doNotTurnOff")}</div><div class="step-log">${bkLine}<div class="step-line run">⏳ Motor (6A8/688) · 31 01 DF20...</div></div>`,
+        });
+        const r = await api("/api/routine", { routine: "battery", obd_pins: pins });
+        openWizard({
+          title: t("mBatTitle"), step: 3, total: 3,
+          bodyHtml: `
+            <div class="step-log">${bkLine}<div class="step-line ${r.ok ? "ok" : "err"}">${r.ok ? "✓" : "✕"} ${r.ok ? r.message : translateError(r.error)}</div></div>
+            ${r.ok ? `<p class="muted">Quita el contacto durante 1 minuto y vuelve a dar contacto para completar el ciclo de registro.</p>` : ""}
+          `,
+          buttons: [{ label: t("finish"), cls: "primary", onClick: closeWizard }],
+        });
+      } catch (e) {
+        openWizard({
+          title: t("mBatTitle"), step: 3, total: 3,
+          bodyHtml: `<div class="step-log"><div class="step-line err">✕ ${e.message}</div></div>`,
+          buttons: [{ label: t("close"), onClick: closeWizard }],
+        });
+      }
     }
   }
 
@@ -1331,6 +1438,7 @@
               <span><b>DD1E</b> — DCM71 variantes H/I/J y DCM71 Euro 6.4 (2020+)</span>
             </label>
           </div>
+          <div class="warn-box">${t("wizAutoBackup")}</div>
         `,
         buttons: [
           { label: t("back"), onClick: step1 },
@@ -1347,21 +1455,25 @@
     }
 
     async function step3() {
+      const pins = $("obdPinsSelect").value || "auto";
       openWizard({
         title: t("mScrTitle"), step: 3, total: 5, locked: true,
         bodyHtml: `
           <div class="warn-box">${t("doNotTurnOff")}</div>
           <div class="step-log">
-            <div class="step-line run">⏳ Ejecutando rutina ${selectedRoutine.toUpperCase()} en centralita motor (6A8/688)...</div>
+            <div class="step-line run">⏳ ${t("wizBackupRunning", { ecu: "INJ_UDS" })}</div>
           </div>
         `,
       });
       try {
-        const r = await api("/api/routine", { routine: selectedRoutine, obd_pins: $("obdPinsSelect").value || "auto" });
-        if (!r.ok) {
+        const bk = await backupBeforeRoutine({
+          routine: selectedRoutine, txId: "6A8", rxId: "688", ecuId: "INJ_UDS",
+          zones: ["2100", "2101", "F190", "F18C", "F195"], obdPins: pins,
+        });
+        if (!bk.ok) {
           openWizard({
             title: t("mScrTitle"), step: 3, total: 5,
-            bodyHtml: `<div class="step-log"><div class="step-line err">✕ ${translateError(r.error)}</div></div>`,
+            bodyHtml: `<div class="step-log"><div class="step-line err">✕ ${t("backupFailed", { e: bk.error })}</div></div>`,
             buttons: [
               { label: t("back"), onClick: step2 },
               { label: t("close"), onClick: closeWizard },
@@ -1369,7 +1481,30 @@
           });
           return;
         }
-        step4(r.message);
+        const bkLine = `<div class="step-line ok">✓ ${t("wizBackupDone", { z: bk.zoneCount, d: bk.dtcCount, file: bk.filename })}</div>`;
+        openWizard({
+          title: t("mScrTitle"), step: 3, total: 5, locked: true,
+          bodyHtml: `
+            <div class="warn-box">${t("doNotTurnOff")}</div>
+            <div class="step-log">
+              ${bkLine}
+              <div class="step-line run">⏳ Ejecutando rutina ${selectedRoutine.toUpperCase()} en centralita motor (6A8/688)...</div>
+            </div>
+          `,
+        });
+        const r = await api("/api/routine", { routine: selectedRoutine, obd_pins: pins });
+        if (!r.ok) {
+          openWizard({
+            title: t("mScrTitle"), step: 3, total: 5,
+            bodyHtml: `<div class="step-log">${bkLine}<div class="step-line err">✕ ${translateError(r.error)}</div></div>`,
+            buttons: [
+              { label: t("back"), onClick: step2 },
+              { label: t("close"), onClick: closeWizard },
+            ],
+          });
+          return;
+        }
+        step4(r.message, bkLine);
       } catch (e) {
         openWizard({
           title: t("mScrTitle"), step: 3, total: 5,
@@ -1379,11 +1514,12 @@
       }
     }
 
-    function step4(okMsg) {
+    function step4(okMsg, bkLine = "") {
       openWizard({
         title: t("mScrTitle"), step: 4, total: 5,
         bodyHtml: `
           <div class="step-log">
+            ${bkLine}
             <div class="step-line ok">✓ ${okMsg}</div>
           </div>
           <p>Paso opcional recomendado: borrar fallos residuales de motor y reiniciar la centralita antes del ciclo de reposo (Power-Latch).</p>
@@ -1458,6 +1594,7 @@
           <label class="check-item"><input type="radio" name="ssMode" value="stop_start_off" checked> <span><b>Inhibir parada automática</b> (DFC7 02)</span></label>
           <label class="check-item"><input type="radio" name="ssMode" value="stop_start_normal"> <span><b>Restaurar operación normal</b> (DFC7 00)</span></label>
         </div>
+        <div class="warn-box">${t("wizAutoBackup")}</div>
       `,
       buttons: [
         { label: t("cancel"), onClick: closeWizard },
@@ -1465,16 +1602,42 @@
           label: t("execute"), cls: "primary",
           onClick: async () => {
             const mode = document.querySelector('input[name="ssMode"]:checked').value;
+            const pins = $("obdPinsSelect").value || "auto";
             openWizard({
               title: t("mSsTitle"), step: 2, total: 3, locked: true,
-              bodyHtml: `<div class="warn-box">${t("doNotTurnOff")}</div><div class="step-log"><div class="step-line run">⏳ Motor (6A8/688) · ${mode}...</div></div>`,
+              bodyHtml: `<div class="warn-box">${t("doNotTurnOff")}</div><div class="step-log"><div class="step-line run">⏳ ${t("wizBackupRunning", { ecu: "INJ_UDS" })}</div></div>`,
             });
-            const r = await api("/api/routine", { routine: mode, obd_pins: $("obdPinsSelect").value || "auto" });
-            openWizard({
-              title: t("mSsTitle"), step: 3, total: 3,
-              bodyHtml: `<div class="step-log"><div class="step-line ${r.ok ? "ok" : "err"}">${r.ok ? "✓" : "✕"} ${r.ok ? r.message : translateError(r.error)}</div></div>`,
-              buttons: [{ label: t("finish"), cls: "primary", onClick: closeWizard }],
-            });
+            try {
+              const bk = await backupBeforeRoutine({
+                routine: mode, txId: "6A8", rxId: "688", ecuId: "INJ_UDS",
+                zones: ["2100", "2101", "F190", "F18C", "F195"], obdPins: pins,
+              });
+              if (!bk.ok) {
+                openWizard({
+                  title: t("mSsTitle"), step: 3, total: 3,
+                  bodyHtml: `<div class="step-log"><div class="step-line err">✕ ${t("backupFailed", { e: bk.error })}</div></div>`,
+                  buttons: [{ label: t("close"), onClick: closeWizard }],
+                });
+                return;
+              }
+              const bkLine = `<div class="step-line ok">✓ ${t("wizBackupDone", { z: bk.zoneCount, d: bk.dtcCount, file: bk.filename })}</div>`;
+              openWizard({
+                title: t("mSsTitle"), step: 2, total: 3, locked: true,
+                bodyHtml: `<div class="warn-box">${t("doNotTurnOff")}</div><div class="step-log">${bkLine}<div class="step-line run">⏳ Motor (6A8/688) · ${mode}...</div></div>`,
+              });
+              const r = await api("/api/routine", { routine: mode, obd_pins: pins });
+              openWizard({
+                title: t("mSsTitle"), step: 3, total: 3,
+                bodyHtml: `<div class="step-log">${bkLine}<div class="step-line ${r.ok ? "ok" : "err"}">${r.ok ? "✓" : "✕"} ${r.ok ? r.message : translateError(r.error)}</div></div>`,
+                buttons: [{ label: t("finish"), cls: "primary", onClick: closeWizard }],
+              });
+            } catch (e) {
+              openWizard({
+                title: t("mSsTitle"), step: 3, total: 3,
+                bodyHtml: `<div class="step-log"><div class="step-line err">✕ ${e.message}</div></div>`,
+                buttons: [{ label: t("close"), onClick: closeWizard }],
+              });
+            }
           }
         },
       ],
@@ -1573,7 +1736,7 @@
       await api("/api/disconnect", {});
       openWizard({
         title: t("mRadioTitle"), step: 4, total: 4,
-        bodyHtml: `<div class="step-log"><div class="step-line ${wr.ok ? "ok" : "err"}">${wr.ok ? "✓ VIN grabado y verificado. El pitido antirrobo desaparecerá." : "✕ " + translateError(wr.error)}</div></div>`,
+        bodyHtml: `<div class="step-log"><div class="step-line ${wr.ok ? "ok" : "err"}">${wr.ok ? "✓ VIN grabado y verificado. El pitido desaparecerá." : "✕ " + translateError(wr.error)}</div></div>`,
         buttons: [{ label: t("finish"), cls: "primary", onClick: closeWizard }],
       });
     }
