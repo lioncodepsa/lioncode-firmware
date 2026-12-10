@@ -1,4 +1,4 @@
-/* LionCode Standalone — Subtle Peugeot Talbot Sport (PTS) Stylesheet */
+/* LionCode Standalone — Stylesheet */
 :root {
   --bg: #080d17;
   --bg-glow: rgba(0, 68, 163, 0.20);
@@ -17,12 +17,12 @@
   --text-2: #cdd6e5;
   --muted: #8c9db8;
 
-  /* Peugeot Talbot Sport signature palette */
-  --pts-navy: #003882;
-  --pts-blue: #0044a3;
-  --pts-sky: #009fe3;
-  --pts-gold: #f5c400;
-  --pts-red: #e11d2a;
+  /* Brand accent palette */
+  --lc-navy: #003882;
+  --lc-blue: #0044a3;
+  --lc-sky: #009fe3;
+  --lc-gold: #f5c400;
+  --lc-red: #e11d2a;
 
   --primary: #0044a3;
   --primary-2: #009fe3;
@@ -42,13 +42,13 @@
   --purple: #8b5cf6;
   --purple-soft: rgba(139, 92, 246, 0.16);
 
-  --pts-ribbon: linear-gradient(115deg,
+  --lc-ribbon: linear-gradient(115deg,
     #003882 0%, #003882 32%,
     #009fe3 32%, #009fe3 58%,
     #f5c400 58%, #f5c400 76%,
     #e11d2a 76%, #e11d2a 92%,
     transparent 100%);
-  --pts-bar: linear-gradient(90deg, #003882 0%, #009fe3 46%, #f5c400 76%, #e11d2a 100%);
+  --lc-bar: linear-gradient(90deg, #003882 0%, #009fe3 46%, #f5c400 76%, #e11d2a 100%);
 
   --radius: 14px;
   --radius-sm: 10px;
@@ -217,7 +217,7 @@ body {
   left: 0;
   right: 0;
   height: 2.5px;
-  background: var(--pts-ribbon);
+  background: var(--lc-ribbon);
   pointer-events: none;
 }
 .hero-kicker {
@@ -499,7 +499,7 @@ input[type="checkbox"], input[type="radio"] {
   width: 14px;
   height: 3px;
   border-radius: 2px;
-  background: var(--pts-bar);
+  background: var(--lc-bar);
   transform: skewX(-20deg);
   flex-shrink: 0;
 }
@@ -730,7 +730,7 @@ code {
   width: 34px;
   height: 3px;
   border-radius: 0 0 4px 4px;
-  background: var(--pts-bar);
+  background: var(--lc-bar);
 }
 
 /* ==================== WIZARD MODAL ==================== */
@@ -766,7 +766,7 @@ code {
   left: 0;
   right: 0;
   height: 2.5px;
-  background: var(--pts-ribbon);
+  background: var(--lc-ribbon);
   pointer-events: none;
 }
 .modal-head {
@@ -792,7 +792,7 @@ code {
 }
 .stepper-fill {
   height: 100%;
-  background: var(--pts-bar);
+  background: var(--lc-bar);
   width: 25%;
   border-radius: 999px;
   transition: width 0.25s ease;
