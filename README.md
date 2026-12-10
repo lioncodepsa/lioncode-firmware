@@ -45,7 +45,7 @@ Standalone firmware built with **ESP-IDF v5.3.x** for the **ESP32-C3-WROOM-02** 
    idf.py build flash monitor
    ```
    *(On a blank board, hold `SW2 BOOT` while pressing `SW1 RST` if USB does not enumerate.)*
-3. Connect your phone/PC to the **`LionCode-XXXX`** Wi-Fi network (the password is on the card in the box) and open **`http://192.168.4.1`**.
+3. Connect your phone/PC to the **`LionCode-XXXX`** Wi-Fi network (password: **`LionCode`**) and open **`http://192.168.4.1`**.
    Future updates can also be uploaded as a **signed** `.bin` from **Expert → Wi-Fi OTA update** without opening the case (it is produced with [scripts/sign_ota.py](scripts/sign_ota.py) and the LionCode private key, which is not in this repository).
 
 ### Installing your own modified version (GPLv3)
