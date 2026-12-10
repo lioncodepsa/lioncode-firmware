@@ -1,141 +1,5 @@
-/* LionCode Standalone — Subtle PSA / Peugeot Sport Multi-Theme Stylesheet
- * Themes controlled via <html data-theme="pse|fusion|heritage">
- *   0: pse      — Peugeot Sport Engineered / 9X8 (Selenium Carbon + Kryptonite)
- *   1: fusion   — Fusión PSA Sport (Selenium Graphite + Motorsport Cobalt + subtle 4-band)
- *   2: heritage — Peugeot Talbot Sport (Rallye Night + Classic Blue + 4-band ribbon)
- */
-
-:root,
-[data-theme="fusion"] {
-  --bg: #0b0e13;
-  --bg-glow: rgba(24, 87, 201, 0.14);
-  --bg-glow-2: rgba(198, 239, 0, 0.045);
-  --surface: #12161f;
-  --card: #161c27;
-  --card-top: rgba(24, 31, 44, 0.94);
-  --card-bot: rgba(15, 20, 29, 0.97);
-  --card-hi: #1d2534;
-  --input-bg: #090c11;
-  --topbar-bg: rgba(11, 14, 19, 0.88);
-  --nav-bg: rgba(11, 14, 19, 0.94);
-  --border: rgba(148, 163, 184, 0.15);
-  --border-hi: rgba(0, 159, 227, 0.46);
-  --text: #f1f5f9;
-  --text-2: #cbd5e1;
-  --muted: #8b9ab0;
-  --primary: #1857c9;
-  --primary-2: #009fe3;
-  --primary-ink: #ffffff;
-  --primary-text: #74c9f8;
-  --primary-soft: rgba(0, 159, 227, 0.14);
-  --primary-border: rgba(0, 159, 227, 0.32);
-  --primary-glow: rgba(24, 87, 201, 0.34);
-  --primary-ring: rgba(0, 159, 227, 0.22);
-  --hero-bg:
-    radial-gradient(circle at 92% 16%, rgba(0, 159, 227, 0.15), transparent 45%),
-    radial-gradient(circle at 8% 100%, rgba(198, 239, 0, 0.04), transparent 40%),
-    linear-gradient(135deg, #172030 0%, #111621 58%, #0c1017 100%);
-  --hero-border: rgba(0, 159, 227, 0.30);
-  --accent: #10b981;
-  --accent-soft: rgba(16, 185, 129, 0.15);
-  --danger: #e11d2a;
-  --danger-soft: rgba(225, 29, 42, 0.16);
-  --warn: #eab308;
-  --warn-soft: rgba(234, 179, 8, 0.16);
-  --purple: #8b5cf6;
-  --purple-soft: rgba(139, 92, 246, 0.16);
-  --top-stripe: linear-gradient(90deg,
-    transparent 0%,
-    rgba(0, 56, 130, 0.72) 16%,
-    rgba(0, 56, 130, 0.9) 24%,
-    rgba(0, 159, 227, 0.9) 24%,
-    rgba(0, 159, 227, 0.9) 31%,
-    rgba(245, 196, 0, 0.88) 31%,
-    rgba(245, 196, 0, 0.88) 36%,
-    rgba(225, 29, 42, 0.88) 36%,
-    rgba(225, 29, 42, 0.88) 41%,
-    rgba(148, 163, 184, 0.14) 48%,
-    transparent 100%);
-  --hero-stripe: linear-gradient(90deg,
-    #003882 0%, #003882 28px,
-    #009fe3 28px, #009fe3 52px,
-    #f5c400 52px, #f5c400 70px,
-    #e11d2a 70px, #e11d2a 86px,
-    rgba(0, 159, 227, 0.16) 110px,
-    transparent 65%);
-  --nav-bar: linear-gradient(90deg, #1857c9, #009fe3);
-  --stepper-grad: linear-gradient(90deg, #1857c9, #009fe3);
-  --thumb-color: #009fe3;
-  --thumb-ring: rgba(0, 159, 227, 0.35);
-  --radius: 14px;
-  --radius-sm: 10px;
-  --shadow: 0 10px 30px rgba(2, 5, 12, 0.48);
-}
-
-/* ==================== 0. PEUGEOT SPORT ENGINEERED / 9X8 ==================== */
-[data-theme="pse"] {
-  --bg: #0b0d10;
-  --bg-glow: rgba(198, 239, 0, 0.08);
-  --bg-glow-2: rgba(148, 163, 184, 0.06);
-  --surface: #111419;
-  --card: #161a21;
-  --card-top: rgba(25, 29, 37, 0.95);
-  --card-bot: rgba(16, 19, 25, 0.97);
-  --card-hi: #1e232d;
-  --input-bg: #090b0e;
-  --topbar-bg: rgba(11, 13, 16, 0.90);
-  --nav-bg: rgba(11, 13, 16, 0.95);
-  --border: rgba(156, 168, 186, 0.14);
-  --border-hi: rgba(202, 240, 0, 0.45);
-  --text: #f2f5f8;
-  --text-2: #cbd3de;
-  --muted: #8a95a5;
-  --primary: #b6da00;
-  --primary-2: #d4fb00;
-  --primary-ink: #0b0d10;
-  --primary-text: #d4fb00;
-  --primary-soft: rgba(202, 240, 0, 0.12);
-  --primary-border: rgba(202, 240, 0, 0.30);
-  --primary-glow: rgba(202, 240, 0, 0.28);
-  --primary-ring: rgba(202, 240, 0, 0.24);
-  --hero-bg:
-    radial-gradient(circle at 92% 16%, rgba(202, 240, 0, 0.11), transparent 44%),
-    linear-gradient(135deg, #1b2028 0%, #13171d 58%, #0d1014 100%);
-  --hero-border: rgba(202, 240, 0, 0.28);
-  --accent: #10b981;
-  --accent-soft: rgba(16, 185, 129, 0.14);
-  --danger: #ef4444;
-  --danger-soft: rgba(239, 68, 68, 0.16);
-  --warn: #f59e0b;
-  --warn-soft: rgba(245, 158, 11, 0.16);
-  --purple: #a78bfa;
-  --purple-soft: rgba(167, 139, 250, 0.15);
-  --top-stripe: linear-gradient(115deg,
-    rgba(156, 168, 186, 0.12) 0%,
-    rgba(156, 168, 186, 0.12) 14%,
-    #c6ef00 14%, #c6ef00 16.5%,
-    transparent 16.5%, transparent 18%,
-    #c6ef00 18%, #c6ef00 20.5%,
-    transparent 20.5%, transparent 22%,
-    #c6ef00 22%, #c6ef00 24.5%,
-    rgba(156, 168, 186, 0.12) 26%,
-    transparent 100%);
-  --hero-stripe: linear-gradient(115deg,
-    #c6ef00 0px, #c6ef00 18px,
-    transparent 18px, transparent 24px,
-    #c6ef00 24px, #c6ef00 42px,
-    transparent 42px, transparent 48px,
-    #c6ef00 48px, #c6ef00 66px,
-    rgba(202, 240, 0, 0.16) 92px,
-    transparent 60%);
-  --nav-bar: linear-gradient(90deg, #b6da00, #d4fb00);
-  --stepper-grad: linear-gradient(90deg, #a7ca00, #d4fb00);
-  --thumb-color: #d4fb00;
-  --thumb-ring: rgba(212, 251, 0, 0.38);
-}
-
-/* ==================== 2. PEUGEOT TALBOT SPORT / HERITAGE ==================== */
-[data-theme="heritage"] {
+/* LionCode Standalone — Subtle Peugeot Talbot Sport (PTS) Stylesheet */
+:root {
   --bg: #080d17;
   --bg-glow: rgba(0, 68, 163, 0.20);
   --bg-glow-2: rgba(225, 29, 42, 0.06);
@@ -144,14 +8,22 @@
   --card-top: rgba(22, 34, 58, 0.94);
   --card-bot: rgba(14, 22, 38, 0.97);
   --card-hi: #1b2a44;
-  --input-bg: #080d17;
+  --input-bg: #070c15;
   --topbar-bg: rgba(8, 13, 23, 0.90);
-  --nav-bg: rgba(8, 13, 23, 0.94);
+  --nav-bg: rgba(8, 13, 23, 0.95);
   --border: rgba(148, 163, 184, 0.16);
   --border-hi: rgba(0, 159, 227, 0.50);
   --text: #f3f6fb;
   --text-2: #cdd6e5;
   --muted: #8c9db8;
+
+  /* Peugeot Talbot Sport signature palette */
+  --pts-navy: #003882;
+  --pts-blue: #0044a3;
+  --pts-sky: #009fe3;
+  --pts-gold: #f5c400;
+  --pts-red: #e11d2a;
+
   --primary: #0044a3;
   --primary-2: #009fe3;
   --primary-ink: #ffffff;
@@ -160,11 +32,7 @@
   --primary-border: rgba(0, 159, 227, 0.34);
   --primary-glow: rgba(0, 68, 163, 0.38);
   --primary-ring: rgba(0, 159, 227, 0.25);
-  --hero-bg:
-    radial-gradient(circle at 90% 18%, rgba(0, 159, 227, 0.18), transparent 44%),
-    radial-gradient(circle at 12% 100%, rgba(225, 29, 42, 0.06), transparent 40%),
-    linear-gradient(135deg, #162543 0%, #101b32 58%, #0b1324 100%);
-  --hero-border: rgba(0, 159, 227, 0.34);
+
   --accent: #10b981;
   --accent-soft: rgba(16, 185, 129, 0.16);
   --danger: #e11d2a;
@@ -173,22 +41,18 @@
   --warn-soft: rgba(245, 196, 0, 0.17);
   --purple: #8b5cf6;
   --purple-soft: rgba(139, 92, 246, 0.16);
-  --top-stripe: linear-gradient(115deg,
-    rgba(0, 56, 130, 0.95) 0%, rgba(0, 56, 130, 0.95) 28%,
-    rgba(0, 159, 227, 0.95) 28%, rgba(0, 159, 227, 0.95) 52%,
-    rgba(245, 196, 0, 0.95) 52%, rgba(245, 196, 0, 0.95) 70%,
-    rgba(225, 29, 42, 0.95) 70%, rgba(225, 29, 42, 0.95) 86%,
-    transparent 100%);
-  --hero-stripe: linear-gradient(115deg,
+
+  --pts-ribbon: linear-gradient(115deg,
     #003882 0%, #003882 32%,
     #009fe3 32%, #009fe3 58%,
     #f5c400 58%, #f5c400 76%,
     #e11d2a 76%, #e11d2a 92%,
     transparent 100%);
-  --nav-bar: linear-gradient(90deg, #003882 0%, #009fe3 45%, #f5c400 75%, #e11d2a 100%);
-  --stepper-grad: linear-gradient(90deg, #003882 0%, #009fe3 48%, #f5c400 78%, #e11d2a 100%);
-  --thumb-color: #f5c400;
-  --thumb-ring: rgba(245, 196, 0, 0.36);
+  --pts-bar: linear-gradient(90deg, #003882 0%, #009fe3 46%, #f5c400 76%, #e11d2a 100%);
+
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 10px 30px rgba(2, 5, 12, 0.48);
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -209,7 +73,6 @@ body {
   line-height: 1.48;
   padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.26s ease, color 0.22s ease;
 }
 
 /* ==================== TOPBAR ==================== */
@@ -225,8 +88,7 @@ body {
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border);
-  gap: 10px;
-  transition: background-color 0.26s ease, border-color 0.26s ease;
+  gap: 12px;
 }
 .topbar::before {
   content: "";
@@ -234,8 +96,13 @@ body {
   top: 0;
   left: 0;
   right: 0;
-  height: 2.5px;
-  background: var(--top-stripe);
+  height: 3px;
+  background: linear-gradient(115deg,
+    rgba(0, 56, 130, 0.96) 0%, rgba(0, 56, 130, 0.96) 28%,
+    rgba(0, 159, 227, 0.96) 28%, rgba(0, 159, 227, 0.96) 52%,
+    rgba(245, 196, 0, 0.96) 52%, rgba(245, 196, 0, 0.96) 70%,
+    rgba(225, 29, 42, 0.96) 70%, rgba(225, 29, 42, 0.96) 86%,
+    transparent 100%);
   pointer-events: none;
 }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -252,160 +119,9 @@ body {
 }
 .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 
-/* ==================== PSA SPORT THEME SLIDER ==================== */
-.psa-theme-pill {
-  display: inline-flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-  background: rgba(9, 12, 17, 0.82);
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  padding: 3px 8px 4px;
-  min-width: 116px;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
-}
-.psa-theme-pill:hover { border-color: var(--border-hi); }
-.psa-theme-stops {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 4px;
-  line-height: 1;
-}
-.psa-stop {
-  background: none;
-  border: none;
-  padding: 0;
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: 0.45px;
-  text-transform: uppercase;
-  color: var(--muted);
-  cursor: pointer;
-  transition: color 0.16s ease;
-}
-.psa-stop:hover { color: var(--text); }
-.psa-stop.active { color: var(--primary-text); }
-
-.psa-range {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: 12px;
-  margin: 0;
-  padding: 0;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-}
-.psa-range:focus { outline: none; box-shadow: none; }
-.psa-range::-webkit-slider-runnable-track {
-  height: 4px;
-  border-radius: 999px;
-  background: linear-gradient(90deg,
-    rgba(212, 251, 0, 0.72) 0%,
-    rgba(0, 159, 227, 0.72) 50%,
-    rgba(245, 196, 0, 0.78) 82%,
-    rgba(225, 29, 42, 0.82) 100%);
-}
-.psa-range::-moz-range-track {
-  height: 4px;
-  border-radius: 999px;
-  background: linear-gradient(90deg,
-    rgba(212, 251, 0, 0.72) 0%,
-    rgba(0, 159, 227, 0.72) 50%,
-    rgba(245, 196, 0, 0.78) 82%,
-    rgba(225, 29, 42, 0.82) 100%);
-}
-.psa-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  margin-top: -3.5px;
-  background: var(--thumb-color);
-  border: 2px solid #0b0d10;
-  box-shadow: 0 0 0 2px var(--thumb-ring);
-  transition: transform 0.14s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-}
-.psa-range::-moz-range-thumb {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--thumb-color);
-  border: 2px solid #0b0d10;
-  box-shadow: 0 0 0 2px var(--thumb-ring);
-  transition: transform 0.14s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-}
-.psa-range:hover::-webkit-slider-thumb { transform: scale(1.12); }
-.psa-range:hover::-moz-range-thumb { transform: scale(1.12); }
-
-/* Expanded theme selector in Expert / Settings */
-.theme-panel-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
-}
-.theme-active-tag {
-  font-size: 11.5px;
-  font-weight: 800;
-  letter-spacing: 0.4px;
-  color: var(--primary-text);
-  background: var(--primary-soft);
-  border: 1px solid var(--primary-border);
-  padding: 2px 9px;
-  border-radius: 999px;
-}
-.psa-range-lg {
-  height: 22px;
-  margin: 4px 0 10px;
-}
-.psa-range-lg::-webkit-slider-runnable-track { height: 6px; }
-.psa-range-lg::-moz-range-track { height: 6px; }
-.psa-range-lg::-webkit-slider-thumb { width: 16px; height: 16px; margin-top: -5px; }
-.psa-range-lg::-moz-range-thumb { width: 16px; height: 16px; }
-.theme-presets {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-.theme-preset {
-  text-align: left;
-  background: var(--input-bg);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 9px 10px;
-  color: var(--text);
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  transition: border-color 0.16s ease, background-color 0.16s ease;
-}
-.theme-preset:hover { border-color: var(--border-hi); }
-.theme-preset.active {
-  border-color: var(--border-hi);
-  background: var(--primary-soft);
-}
-.theme-preset b { font-size: 12.5px; font-weight: 700; }
-.theme-preset small { font-size: 11px; color: var(--muted); line-height: 1.3; }
-.theme-swatch {
-  height: 4px;
-  width: 100%;
-  border-radius: 999px;
-}
-.sw-pse { background: linear-gradient(115deg, #272e3a 0%, #272e3a 42%, #c6ef00 42%, #d4fb00 100%); }
-.sw-fusion { background: linear-gradient(90deg, #1b2230 0%, #1857c9 35%, #009fe3 65%, #f5c400 82%, #e11d2a 100%); }
-.sw-heritage { background: linear-gradient(115deg, #003882 0%, #003882 30%, #009fe3 30%, #009fe3 56%, #f5c400 56%, #f5c400 78%, #e11d2a 78%, #e11d2a 100%); }
-
 .lang-switch {
   display: inline-flex;
-  background: rgba(9, 12, 17, 0.82);
+  background: rgba(7, 12, 21, 0.85);
   border: 1px solid var(--border);
   border-radius: 9px;
   padding: 2px;
@@ -448,13 +164,13 @@ body {
   flex-shrink: 0;
 }
 .badge.off {
-  background: rgba(24, 30, 42, 0.85);
+  background: rgba(20, 31, 51, 0.88);
   border-color: var(--border);
   color: var(--text-2);
 }
 .badge.off::before { background: #64748b; }
 .badge.on {
-  background: rgba(16, 185, 129, 0.15);
+  background: rgba(16, 185, 129, 0.16);
   border-color: rgba(16, 185, 129, 0.45);
   color: #6ee7b7;
 }
@@ -480,7 +196,6 @@ body {
   padding: 16px;
   margin-bottom: 14px;
   box-shadow: var(--shadow);
-  transition: background 0.26s ease, border-color 0.24s ease;
 }
 .card h2, .card h3 { letter-spacing: -0.01em; }
 
@@ -488,8 +203,11 @@ body {
 .hero-card {
   position: relative;
   overflow: hidden;
-  background: var(--hero-bg);
-  border: 1px solid var(--hero-border);
+  background:
+    radial-gradient(circle at 90% 18%, rgba(0, 159, 227, 0.18), transparent 44%),
+    radial-gradient(circle at 12% 100%, rgba(225, 29, 42, 0.06), transparent 40%),
+    linear-gradient(135deg, #162543 0%, #101b32 58%, #0b1324 100%);
+  border: 1px solid var(--primary-border);
   padding: 20px;
 }
 .hero-card::before {
@@ -498,8 +216,8 @@ body {
   top: 0;
   left: 0;
   right: 0;
-  height: 2px;
-  background: var(--hero-stripe);
+  height: 2.5px;
+  background: var(--pts-ribbon);
   pointer-events: none;
 }
 .hero-kicker {
@@ -529,11 +247,6 @@ body {
     #f5c400 52%, #f5c400 76%,
     #e11d2a 76%, #e11d2a 100%);
 }
-[data-theme="pse"] .hero-kicker::before {
-  background: repeating-linear-gradient(-66deg,
-    #d4fb00 0px, #d4fb00 2.5px,
-    transparent 2.5px, transparent 5px);
-}
 .hero-top {
   display: flex;
   justify-content: space-between;
@@ -553,7 +266,7 @@ body {
   border-top: 1px solid var(--border);
 }
 .chip {
-  background: rgba(9, 12, 17, 0.72);
+  background: rgba(7, 12, 21, 0.76);
   border: 1px solid var(--primary-border);
   border-radius: 999px;
   padding: 5px 11px;
@@ -609,7 +322,7 @@ body {
 .q-ico svg { width: 19px; height: 19px; stroke-width: 2; fill: none; stroke: currentColor; }
 .q-ico.blue   { background: var(--primary-soft); color: var(--primary-text); border: 1px solid var(--primary-border); }
 .q-ico.green  { background: var(--accent-soft);  color: #34d399; border: 1px solid rgba(16, 185, 129, 0.28); }
-.q-ico.amber  { background: var(--warn-soft);    color: #fbbf24; border: 1px solid rgba(245, 196, 0, 0.30); }
+.q-ico.amber  { background: var(--warn-soft);    color: #fde047; border: 1px solid rgba(245, 196, 0, 0.34); }
 .q-ico.purple { background: var(--purple-soft);  color: #a78bfa; border: 1px solid rgba(139, 92, 246, 0.28); }
 
 .quick-card b { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
@@ -630,9 +343,9 @@ body {
 }
 .q-badge.blue   { background: var(--primary-soft); color: var(--primary-text); border: 1px solid var(--primary-border); }
 .q-badge.green  { background: var(--accent-soft);  color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.3); }
-.q-badge.amber  { background: var(--warn-soft);    color: #fde047; border: 1px solid rgba(245, 196, 0, 0.32); }
+.q-badge.amber  { background: var(--warn-soft);    color: #fde047; border: 1px solid rgba(245, 196, 0, 0.36); }
 .q-badge.purple { background: var(--purple-soft);  color: #c4b5fd; border: 1px solid rgba(139, 92, 246, 0.3); }
-.q-badge.red    { background: var(--danger-soft);  color: #fca5a5; border: 1px solid rgba(225, 29, 42, 0.34); }
+.q-badge.red    { background: var(--danger-soft);  color: #fca5a5; border: 1px solid rgba(225, 29, 42, 0.36); }
 
 /* ==================== BANNERS & FORMS ==================== */
 .msg-banner {
@@ -663,7 +376,7 @@ body {
 .field { display: flex; flex-direction: column; gap: 5px; }
 label { font-size: 12px; font-weight: 600; color: var(--muted); }
 
-input:not([type="range"]), select {
+input, select {
   background: var(--input-bg);
   color: var(--text);
   border: 1px solid var(--border);
@@ -673,11 +386,11 @@ input:not([type="range"]), select {
   outline: none;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
-input:not([type="range"]):focus, select:focus {
+input:focus, select:focus {
   border-color: var(--primary-2);
   box-shadow: 0 0 0 3px var(--primary-ring);
 }
-input::placeholder { color: #5b697e; }
+input::placeholder { color: #5b6d8a; }
 input[type="file"] {
   padding: 7px 10px;
   font-size: 12.5px;
@@ -697,7 +410,7 @@ input[type="checkbox"], input[type="radio"] {
   justify-content: center;
   gap: 6px;
   border: 1px solid rgba(148, 163, 184, 0.22);
-  background: rgba(34, 43, 59, 0.85);
+  background: rgba(28, 42, 68, 0.88);
   color: var(--text);
   padding: 9px 15px;
   border-radius: 10px;
@@ -733,8 +446,8 @@ input[type="checkbox"], input[type="radio"] {
 }
 .btn.warn {
   background: linear-gradient(135deg, #d4a100 0%, var(--warn) 100%);
-  border-color: rgba(251, 191, 36, 0.45);
-  color: #0b0d10;
+  border-color: rgba(245, 196, 0, 0.5);
+  color: #080d17;
   font-weight: 700;
 }
 .btn.lg { padding: 11px 20px; font-size: 14px; font-weight: 700; }
@@ -780,6 +493,15 @@ input[type="checkbox"], input[type="radio"] {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+.cat-title::before {
+  content: "";
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--pts-bar);
+  transform: skewX(-20deg);
+  flex-shrink: 0;
 }
 .cat-title::after {
   content: "";
@@ -925,7 +647,7 @@ input[type="checkbox"], input[type="radio"] {
 .scan-row-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
 
 .console {
-  background: #05070a;
+  background: #04070e;
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 12px;
@@ -940,7 +662,7 @@ input[type="checkbox"], input[type="radio"] {
 
 .warn-box {
   background: var(--warn-soft);
-  border: 1px solid rgba(245, 196, 0, 0.42);
+  border: 1px solid rgba(245, 196, 0, 0.44);
   color: #fde68a;
   padding: 11px 13px;
   border-radius: 10px;
@@ -950,7 +672,7 @@ input[type="checkbox"], input[type="radio"] {
 .muted { color: var(--muted); }
 code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  background: rgba(30, 38, 52, 0.85);
+  background: rgba(24, 38, 62, 0.85);
   padding: 1px 5px;
   border-radius: 4px;
   font-size: 0.92em;
@@ -971,7 +693,6 @@ code {
   -webkit-backdrop-filter: blur(16px);
   border-top: 1px solid var(--border);
   padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
-  transition: background-color 0.26s ease, border-color 0.24s ease;
 }
 .nav-item {
   position: relative;
@@ -1006,10 +727,10 @@ code {
   content: "";
   position: absolute;
   top: -6px;
-  width: 30px;
+  width: 34px;
   height: 3px;
   border-radius: 0 0 4px 4px;
-  background: var(--nav-bar);
+  background: var(--pts-bar);
 }
 
 /* ==================== WIZARD MODAL ==================== */
@@ -1026,16 +747,27 @@ code {
   padding: 14px;
 }
 .modal-card {
+  position: relative;
+  overflow: auto;
   width: 100%;
   max-width: 560px;
   max-height: 90vh;
-  overflow: auto;
   background: linear-gradient(180deg, var(--card-top) 0%, var(--card-bot) 100%);
   border: 1px solid var(--border-hi);
   border-radius: 16px;
   padding: 18px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
   animation: fadeUp 0.18s ease-out;
+}
+.modal-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  background: var(--pts-ribbon);
+  pointer-events: none;
 }
 .modal-head {
   display: flex;
@@ -1060,7 +792,7 @@ code {
 }
 .stepper-fill {
   height: 100%;
-  background: var(--stepper-grad);
+  background: var(--pts-bar);
   width: 25%;
   border-radius: 999px;
   transition: width 0.25s ease;
@@ -1138,9 +870,7 @@ code {
 @media (max-width: 560px) {
   .topbar { padding: 11px 12px 9px; flex-wrap: wrap; }
   .topbar .logo { height: 30px; }
-  .psa-theme-pill { min-width: 104px; padding: 3px 7px 4px; }
   .hero-card { padding: 16px; }
   .hero-top h2 { font-size: 18px; }
   .btn.lg { width: 100%; }
-  .theme-presets { grid-template-columns: 1fr; }
 }
