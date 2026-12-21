@@ -198,7 +198,11 @@ static esp_err_t h_spiffs_file(httpd_req_t *req) {
         return ESP_FAIL;
     }
     char path[96];
-    snprintf(path, sizeof(path), "/spiffs%s", req->uri);
+    int n = snprintf(path, sizeof(path), "/spiffs%s", req->uri);
+    if (n < 0 || n >= (int)sizeof(path)) {
+        httpd_resp_send_err(req, HTTPD_414_URI_TOO_LONG, "Ruta demasiado larga");
+        return ESP_FAIL;
+    }
     char *q = strchr(path, '?');
     if (q) *q = '\0';
     return send_spiffs_gz(req, path);
@@ -875,8 +879,9 @@ static void init_wifi_ap(void) {
 #endif
 
     wifi_config_t wifi_cfg = {0};
-    snprintf((char *)wifi_cfg.ap.ssid, sizeof(wifi_cfg.ap.ssid), "%s", s_wifi_ssid);
-    wifi_cfg.ap.ssid_len = strlen(s_wifi_ssid);
+    size_t ssid_len = strnlen(s_wifi_ssid, sizeof(wifi_cfg.ap.ssid));
+    memcpy(wifi_cfg.ap.ssid, s_wifi_ssid, ssid_len);
+    wifi_cfg.ap.ssid_len = ssid_len;
     wifi_cfg.ap.channel = WIFI_AP_CHANNEL;
     wifi_cfg.ap.max_connection = WIFI_AP_MAX_CONN;
     wifi_cfg.ap.authmode = strlen(WIFI_AP_PASS) ? WIFI_AUTH_WPA2_PSK : WIFI_AUTH_OPEN;
